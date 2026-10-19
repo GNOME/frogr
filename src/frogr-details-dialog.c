@@ -296,6 +296,7 @@ _create_widgets (FrogrDetailsDialog *self)
 
   widget = gtk_check_button_new_with_mnemonic (_("F_riends"));
   gtk_box_pack_start (GTK_BOX (private_hbox), widget, FALSE, FALSE, 0);
+  gtk_widget_show (widget);
   self->friend_cb = widget;
 
   gtk_box_pack_start (GTK_BOX (internal_hbox), private_hbox, FALSE, FALSE, 12);
