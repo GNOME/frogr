@@ -40,11 +40,21 @@
 GCRY_THREAD_OPTION_PTHREAD_IMPL;
 #endif
 
+#if ENABLE_TEST_HOOKS
+/* Test builds can point all the requests to a mock server instead of
+   Flickr, by setting the FROGR_FLICKR_BASE_URL environment variable */
+#define FLICKR_API_BASE_URL _get_flickr_url ("https://api.flickr.com/services", "/rest")
+#define FLICKR_API_UPLOAD_URL _get_flickr_url ("https://up.flickr.com/services", "/upload")
+#define FLICKR_REQUEST_TOKEN_OAUTH_URL _get_flickr_url ("https://www.flickr.com/services", "/oauth/request_token")
+#define FLICKR_ACCESS_TOKEN_OAUTH_URL _get_flickr_url ("https://www.flickr.com/services", "/oauth/access_token")
+#define FLICKR_AUTHORIZE_OAUTH_URL _get_flickr_url ("https://www.flickr.com/services", "/oauth/authorize")
+#else
 #define FLICKR_API_BASE_URL   "https://api.flickr.com/services/rest"
 #define FLICKR_API_UPLOAD_URL "https://up.flickr.com/services/upload"
 #define FLICKR_REQUEST_TOKEN_OAUTH_URL "https://www.flickr.com/services/oauth/request_token"
 #define FLICKR_ACCESS_TOKEN_OAUTH_URL "https://www.flickr.com/services/oauth/access_token"
 #define FLICKR_AUTHORIZE_OAUTH_URL "https://www.flickr.com/services/oauth/authorize"
+#endif
 
 #define OAUTH_CALLBACK_URL "oob"
 #define OAUTH_SIGNATURE_METHOD "HMAC-SHA1"
@@ -384,6 +394,19 @@ _set_dates_soup_session_cb              (SoupAsyncMsgCallbackObjectType *object,
                                          gpointer                        data);
 
 /* Private API */
+
+#if ENABLE_TEST_HOOKS
+static const gchar *
+_get_flickr_url                         (const gchar *default_base_url,
+                                         const gchar *path)
+{
+  const gchar *base_url = g_getenv ("FROGR_FLICKR_BASE_URL");
+  g_autofree gchar *url = NULL;
+
+  url = g_strconcat (base_url ? base_url : default_base_url, path, NULL);
+  return g_intern_string (url);
+}
+#endif
 
 static void
 fsp_session_set_property                (GObject      *object,

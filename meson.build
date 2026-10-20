@@ -85,6 +85,9 @@ endif
 
 frogr_conf.set10('HAVE_GSTREAMER', get_variable('has_video', false))
 
+# Hooks for testing (e.g. redirecting requests to a mock Flickr server)
+frogr_conf.set10('ENABLE_TEST_HOOKS', get_option('enable-test-hooks'))
+
 # L10n support
 i18n = import('i18n')
 frogr_conf.set_quoted('GETTEXT_PACKAGE', project_name)
