@@ -501,7 +501,7 @@ _initialize_ui (FrogrMainView *self)
   _update_ui (FROGR_MAIN_VIEW (self));
 
   /* Show the auth dialog, if needed, on idle */
-  gdk_threads_add_idle ((GSourceFunc) _maybe_show_auth_dialog_on_idle, self);
+  g_idle_add ((GSourceFunc) _maybe_show_auth_dialog_on_idle, self);
 
   _populate_accounts_submenu (self);
 

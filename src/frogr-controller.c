@@ -415,7 +415,7 @@ _g_application_open_files_cb (GApplication *app, GFile **files, gint n_files, gc
 
       /* Assume the first file is a project file and ignore the rest */
       filepath = g_strdup (g_file_get_path (files[0]));
-      gdk_threads_add_idle (_load_project_file_on_idle, filepath);
+      g_idle_add (_load_project_file_on_idle, filepath);
     }
   else
     {
@@ -432,7 +432,7 @@ _g_application_open_files_cb (GApplication *app, GFile **files, gint n_files, gc
         }
 
       if (fileuris)
-        gdk_threads_add_idle (_load_pictures_on_idle, fileuris);
+        g_idle_add (_load_pictures_on_idle, fileuris);
     }
 
   /* Show the UI */
@@ -449,8 +449,8 @@ _g_application_shutdown_cb (GApplication *app, gpointer data)
 
   if (self->app_running)
     {
-      while (gtk_events_pending ())
-        gtk_main_iteration ();
+      while (g_main_context_pending (NULL))
+        g_main_context_iteration (NULL, FALSE);
 
       gtk_widget_destroy (GTK_WIDGET (self->mainview));
       self->app_running = FALSE;
@@ -509,10 +509,10 @@ _set_active_account (FrogrController *self, FrogrAccount *account)
     {
       self->fetching_token_replacement = TRUE;
       fsp_session_exchange_token (self->session, NULL, _exchange_token_cb, self);
-      gdk_threads_add_timeout (DEFAULT_TIMEOUT, (GSourceFunc) _show_progress_on_idle, GINT_TO_POINTER (FETCHING_TOKEN_REPLACEMENT));
+      g_timeout_add (DEFAULT_TIMEOUT, (GSourceFunc) _show_progress_on_idle, GINT_TO_POINTER (FETCHING_TOKEN_REPLACEMENT));
 
       /* Make sure we show proper feedback if connection is too slow */
-      gdk_threads_add_timeout (MAX_AUTH_TIMEOUT, (GSourceFunc) _cancel_authorization_on_timeout, self);
+      g_timeout_add (MAX_AUTH_TIMEOUT, (GSourceFunc) _cancel_authorization_on_timeout, self);
     }
   else
     {
@@ -1063,7 +1063,7 @@ _upload_picture_cb (GObject *object, GAsyncResult *res, gpointer data)
         }
 
       /* Complete the upload process when possible */
-      gdk_threads_add_timeout (DEFAULT_TIMEOUT, _complete_picture_upload, uop_data);
+      g_timeout_add (DEFAULT_TIMEOUT, _complete_picture_upload, uop_data);
     }
 }
 
@@ -2673,16 +2673,16 @@ frogr_controller_show_details_dialog (FrogrController *self,
   /* Fetch the tags list first if needed */
   if (frogr_config_get_tags_autocompletion (self->config) && !self->tags_fetched)
     {
-      gdk_threads_add_timeout (DEFAULT_TIMEOUT, (GSourceFunc) _show_progress_on_idle, GINT_TO_POINTER (FETCHING_TAGS));
+      g_timeout_add (DEFAULT_TIMEOUT, (GSourceFunc) _show_progress_on_idle, GINT_TO_POINTER (FETCHING_TAGS));
       if (!self->fetching_tags)
         _fetch_tags (self);
     }
 
   /* Show the dialog when possible */
   self->show_details_dialog_source_id =
-    gdk_threads_add_timeout_full (G_PRIORITY_DEFAULT_IDLE, DEFAULT_TIMEOUT,
-                                  (GSourceFunc) _show_details_dialog_on_idle, pictures,
-                                  (GDestroyNotify) _dispose_slist_of_objects);
+    g_timeout_add_full (G_PRIORITY_DEFAULT_IDLE, DEFAULT_TIMEOUT,
+                        (GSourceFunc) _show_details_dialog_on_idle, pictures,
+                        (GDestroyNotify) _dispose_slist_of_objects);
 }
 
 void
@@ -2698,16 +2698,16 @@ frogr_controller_show_add_tags_dialog (FrogrController *self,
   /* Fetch the tags list first if needed */
   if (frogr_config_get_tags_autocompletion (self->config) && !self->tags_fetched)
     {
-      gdk_threads_add_timeout (DEFAULT_TIMEOUT, (GSourceFunc) _show_progress_on_idle, GINT_TO_POINTER (FETCHING_TAGS));
+      g_timeout_add (DEFAULT_TIMEOUT, (GSourceFunc) _show_progress_on_idle, GINT_TO_POINTER (FETCHING_TAGS));
       if (!self->fetching_tags)
         _fetch_tags (self);
     }
 
   /* Show the dialog when possible */
   self->show_add_tags_dialog_source_id =
-    gdk_threads_add_timeout_full (G_PRIORITY_DEFAULT_IDLE, DEFAULT_TIMEOUT,
-                                  (GSourceFunc) _show_add_tags_dialog_on_idle, pictures,
-                                  (GDestroyNotify) _dispose_slist_of_objects);
+    g_timeout_add_full (G_PRIORITY_DEFAULT_IDLE, DEFAULT_TIMEOUT,
+                        (GSourceFunc) _show_add_tags_dialog_on_idle, pictures,
+                        (GDestroyNotify) _dispose_slist_of_objects);
 }
 
 void
@@ -2723,16 +2723,16 @@ frogr_controller_show_create_new_set_dialog (FrogrController *self,
   /* Fetch the sets first if needed */
   if (!self->photosets_fetched)
     {
-      gdk_threads_add_timeout (DEFAULT_TIMEOUT, (GSourceFunc) _show_progress_on_idle, GINT_TO_POINTER (FETCHING_PHOTOSETS));
+      g_timeout_add (DEFAULT_TIMEOUT, (GSourceFunc) _show_progress_on_idle, GINT_TO_POINTER (FETCHING_PHOTOSETS));
       if (!self->fetching_photosets)
         _fetch_photosets (self);
     }
 
   /* Show the dialog when possible */
   self->show_create_new_set_dialog_source_id =
-    gdk_threads_add_timeout_full (G_PRIORITY_DEFAULT_IDLE, DEFAULT_TIMEOUT,
-                                  (GSourceFunc) _show_create_new_set_dialog_on_idle, pictures,
-                                  (GDestroyNotify) _dispose_slist_of_objects);
+    g_timeout_add_full (G_PRIORITY_DEFAULT_IDLE, DEFAULT_TIMEOUT,
+                        (GSourceFunc) _show_create_new_set_dialog_on_idle, pictures,
+                        (GDestroyNotify) _dispose_slist_of_objects);
 }
 
 void
@@ -2748,16 +2748,16 @@ frogr_controller_show_add_to_set_dialog (FrogrController *self,
   /* Fetch the sets first if needed */
   if (!self->photosets_fetched)
     {
-      gdk_threads_add_timeout (DEFAULT_TIMEOUT, (GSourceFunc) _show_progress_on_idle, GINT_TO_POINTER (FETCHING_PHOTOSETS));
+      g_timeout_add (DEFAULT_TIMEOUT, (GSourceFunc) _show_progress_on_idle, GINT_TO_POINTER (FETCHING_PHOTOSETS));
       if (!self->fetching_photosets)
         _fetch_photosets (self);
     }
 
   /* Show the dialog when possible */
   self->show_add_to_set_dialog_source_id =
-    gdk_threads_add_timeout_full (G_PRIORITY_DEFAULT_IDLE, DEFAULT_TIMEOUT,
-                                  (GSourceFunc) _show_add_to_set_dialog_on_idle, pictures,
-                                  (GDestroyNotify) _dispose_slist_of_objects);
+    g_timeout_add_full (G_PRIORITY_DEFAULT_IDLE, DEFAULT_TIMEOUT,
+                        (GSourceFunc) _show_add_to_set_dialog_on_idle, pictures,
+                        (GDestroyNotify) _dispose_slist_of_objects);
 }
 
 void
@@ -2774,16 +2774,16 @@ frogr_controller_show_add_to_group_dialog (FrogrController *self,
   if (!self->groups_fetched)
 
     {
-      gdk_threads_add_timeout (DEFAULT_TIMEOUT, (GSourceFunc) _show_progress_on_idle, GINT_TO_POINTER (FETCHING_GROUPS));
+      g_timeout_add (DEFAULT_TIMEOUT, (GSourceFunc) _show_progress_on_idle, GINT_TO_POINTER (FETCHING_GROUPS));
       if (!self->fetching_groups)
         _fetch_groups (self);
     }
 
   /* Show the dialog when possible */
   self->show_add_to_group_dialog_source_id =
-    gdk_threads_add_timeout_full (G_PRIORITY_DEFAULT_IDLE, DEFAULT_TIMEOUT,
-                                  (GSourceFunc) _show_add_to_group_dialog_on_idle, pictures,
-                                  (GDestroyNotify) _dispose_slist_of_objects);
+    g_timeout_add_full (G_PRIORITY_DEFAULT_IDLE, DEFAULT_TIMEOUT,
+                        (GSourceFunc) _show_add_to_group_dialog_on_idle, pictures,
+                        (GDestroyNotify) _dispose_slist_of_objects);
 }
 
 void
@@ -2801,10 +2801,10 @@ frogr_controller_open_auth_url (FrogrController *self)
   fsp_session_get_auth_url (self->session, co_data->cancellable,
                             _get_auth_url_cb, co_data);
 
-  gdk_threads_add_timeout (DEFAULT_TIMEOUT, (GSourceFunc) _show_progress_on_idle, GINT_TO_POINTER (FETCHING_AUTH_URL));
+  g_timeout_add (DEFAULT_TIMEOUT, (GSourceFunc) _show_progress_on_idle, GINT_TO_POINTER (FETCHING_AUTH_URL));
 
   /* Make sure we show proper feedback if connection is too slow */
-  gdk_threads_add_timeout (MAX_AUTH_TIMEOUT, (GSourceFunc) _cancel_authorization_on_timeout, self);
+  g_timeout_add (MAX_AUTH_TIMEOUT, (GSourceFunc) _cancel_authorization_on_timeout, self);
 }
 
 void
@@ -2822,10 +2822,10 @@ frogr_controller_complete_auth (FrogrController *self, const gchar *verification
   fsp_session_complete_auth (self->session, verification_code, co_data->cancellable,
                              _complete_auth_cb, co_data);
 
-  gdk_threads_add_timeout (DEFAULT_TIMEOUT, (GSourceFunc) _show_progress_on_idle, GINT_TO_POINTER (FETCHING_AUTH_TOKEN));
+  g_timeout_add (DEFAULT_TIMEOUT, (GSourceFunc) _show_progress_on_idle, GINT_TO_POINTER (FETCHING_AUTH_TOKEN));
 
   /* Make sure we show proper feedback if connection is too slow */
-  gdk_threads_add_timeout (MAX_AUTH_TIMEOUT, (GSourceFunc) _cancel_authorization_on_timeout, self);
+  g_timeout_add (MAX_AUTH_TIMEOUT, (GSourceFunc) _cancel_authorization_on_timeout, self);
 }
 
 gboolean
