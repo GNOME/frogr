@@ -539,12 +539,8 @@ extract_accel_from_menu_item (GMenuModel     *model,
 
   if (accel && action)
     {
-#if GTK_CHECK_VERSION (3, 12, 0)
       const gchar *accels[2] = { accel, NULL };
       gtk_application_set_accels_for_action (app, action, accels);
-#else
-      gtk_application_add_accelerator (app, accel, action, target);
-#endif
     }
 
   if (target)
@@ -640,19 +636,13 @@ static void
 _add_item_to_header_bar (FrogrMainView *self, HeaderBarItemPosition pos, const gchar *action_name, const gchar *icon_name, const gchar *label, const gchar *tooltip_text, const gchar *accel)
 {
   GtkWidget *item = NULL;
-#if GTK_CHECK_VERSION (3, 12, 0)
   const gchar *accels[2] = { accel, NULL };
-#endif
 
   item = gtk_button_new_from_icon_name (icon_name, GTK_ICON_SIZE_MENU);
   gtk_widget_set_tooltip_text (item, tooltip_text);
   gtk_actionable_set_action_name (GTK_ACTIONABLE (item), action_name);
 
-#if GTK_CHECK_VERSION (3, 12, 0)
   gtk_application_set_accels_for_action (self->gtk_app, action_name, accels);
-#else
-  gtk_application_add_accelerator (self->gtk_app, accel, action_name, NULL);
-#endif
 
   if (pos == HEADER_BAR_POSITION_START)
     gtk_header_bar_pack_start (GTK_HEADER_BAR (self->header_bar), item);
@@ -1089,16 +1079,11 @@ _on_icon_view_key_press_event (GtkWidget *widget,
     {
       GtkMenu *menu = GTK_MENU (self->pictures_ctxt_menu);
 
-#if GTK_CHECK_VERSION (3, 22, 0)
       gtk_menu_popup_at_widget (menu,
                                 widget,
                                 GDK_GRAVITY_CENTER,
                                 GDK_GRAVITY_CENTER,
                                 (GdkEvent *) event);
-#else
-      gtk_menu_popup (menu, NULL, NULL, NULL, NULL,
-                      0, gtk_get_current_event_time ());
-#endif
     }
 
   return FALSE;
@@ -1273,15 +1258,8 @@ _on_icon_view_button_press_event (GtkWidget *widget,
       else if (!is_primary_btn && is_single_click)
         {
           /* Show contextual menu */
-#if GTK_CHECK_VERSION (3, 22, 0)
           gtk_menu_popup_at_pointer (GTK_MENU (self->pictures_ctxt_menu),
                                      (GdkEvent *) event);
-#else
-          gtk_menu_popup (GTK_MENU (self->pictures_ctxt_menu),
-              NULL, NULL, NULL, NULL,
-              event->button,
-              gtk_get_current_event_time ());
-#endif
         }
 
       /* Free */

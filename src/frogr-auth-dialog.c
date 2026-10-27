@@ -27,11 +27,7 @@
 #include <config.h>
 #include <glib/gi18n.h>
 
-#if GTK_CHECK_VERSION (3, 12, 0)
 #define AUTH_DIALOG_FLAGS (GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT | GTK_DIALOG_USE_HEADER_BAR)
-#else
-#define AUTH_DIALOG_FLAGS (GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT)
-#endif
 
 
 /* Prototypes */

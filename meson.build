@@ -32,7 +32,7 @@ add_project_arguments('-Wno-cast-function-type',
 
 # Dependencies
 glib_ver = '2.56'
-gtk_ver = '3.16'
+gtk_ver = '3.24'
 exif_ver = '0.6.14'
 xml2_ver = '2.6.8'
 json_glib_ver = '1.1.2'
