@@ -541,26 +541,30 @@ def close_main_window(app):
 def open_main_menu(app):
     menu_button = find(app.window, name="Menu",
                        pred=lambda a: a.get_role_name() in ("toggle button", "push button", "button"))
-    click_until(app, menu_button, lambda: find(app.root, name="Preferences…", timeout=0,
-                                               pred=lambda a: "menu item" in a.get_role_name()),
+    click_until(app, menu_button, lambda: menu_item(app, "Preferences…", timeout=0),
                 "the main menu")
 
 
-def menu_item(app, label):
-    return find(app.root, name=label,
-                pred=lambda a: a.get_role_name() in ("menu item", "check menu item",
-                                                     "radio menu item", "menu"))
+# Items in menus (popovers, actually) are exposed with different roles
+MENU_ITEM_ROLES = ("menu item", "check menu item", "radio menu item", "menu",
+                   "button", "push button", "check box", "radio button", "toggle button")
+
+
+def menu_item(app, label, timeout=TIMEOUT):
+    def in_menu(acc):
+        if acc.get_role_name() not in MENU_ITEM_ROLES:
+            return False
+        # Exclude the buttons in the header bar of the main window
+        parent = acc.get_parent()
+        return parent is None or parent.get_role_name() not in ("panel", "frame")
+    return find(app.root, name=label, pred=in_menu, timeout=timeout)
 
 
 def choose_menu_item(app, *path):
     """Opens the main menu and activates the item at the given path"""
     open_main_menu(app)
     for label in path[:-1]:
-        submenu = menu_item(app, label)
-        click_until(app, submenu, lambda: find_all(submenu, pred=lambda a: "menu item" in
-                                                   a.get_role_name()), "submenu %r" % label)
-    # Leaf items can be safely activated through AT-SPI (it's only opening
-    # menus without a real input event what GTK 3 complains about)
+        activate(menu_item(app, label))
     activate(menu_item(app, path[-1]))
     pump(0.3)
 
@@ -726,8 +730,8 @@ def accounts_menu():
     """The main menu lists the authorized account"""
     app = ctx.app
     open_main_menu(app)
-    click(app, menu_item(app, "Accounts"))
-    find(app.root, name="frogrtester", pred=lambda a: "menu item" in a.get_role_name())
+    activate(menu_item(app, "Accounts"))
+    menu_item(app, "frogrtester")
     screenshot("03-accounts-menu")
     key(app, "Escape")
     key(app, "Escape")
@@ -808,8 +812,8 @@ def context_menu():
     app = ctx.app
     items = picture_items(app)
     click(app, items[1], button=3)
-    item = find(app.root, name="Edit Details…", pred=lambda a: "menu item" in a.get_role_name())
-    find(app.root, name="Open in External Viewer", pred=lambda a: "menu item" in a.get_role_name())
+    item = menu_item(app, "Edit Details…")
+    menu_item(app, "Open in External Viewer")
     screenshot("05-context-menu")
     activate(item)
     dialog = wait_window(app, "Edit Picture Details")

@@ -40,7 +40,6 @@
 #define ICON_PATH_FORMAT_STRING "%s/hicolor/%s/apps/" APP_ID ".png"
 
 #define MENU_BUTTON_ICON "open-menu-symbolic"
-#define MENU_BUTTON_ICON_FALLBACK "emblem-system-symbolic"
 
 #define MINIMUM_WINDOW_WIDTH 840
 #define MINIMUM_WINDOW_HEIGHT 600
@@ -180,6 +179,7 @@ gboolean _on_icon_view_key_press_event (GtkWidget *widget,
                                         GdkEventKey *event,
                                         gpointer data);
 
+static void _show_context_menu (FrogrMainView *self, gint x, gint y);
 static void _clear_reference_picture (FrogrMainView *self);
 static void _update_reference_picture (FrogrMainView *self,
                                        GtkTreePath *new_path);
@@ -417,8 +417,8 @@ _initialize_ui (FrogrMainView *self)
   gtk_builder_add_from_file (builder, full_path, NULL);
   g_free (full_path);
   ctxt_menu_model = G_MENU_MODEL (gtk_builder_get_object (builder, "context-menu"));
-  self->pictures_ctxt_menu = gtk_menu_new_from_model (ctxt_menu_model);
-  gtk_menu_attach_to_widget (GTK_MENU (self->pictures_ctxt_menu), GTK_WIDGET (self), NULL);
+  self->pictures_ctxt_menu = gtk_popover_new_from_model (icon_view, ctxt_menu_model);
+  gtk_popover_set_position (GTK_POPOVER (self->pictures_ctxt_menu), GTK_POS_BOTTOM);
 
   /* Initialize drag'n'drop support */
   _initialize_drag_n_drop (self);
@@ -576,9 +576,6 @@ static void _initialize_header_bar (FrogrMainView *self)
 {
   GtkWidget *toolbar = NULL;
   GtkWidget *header_item = NULL;
-  GtkWidget *menu = NULL;
-  GtkWidget *menu_image = NULL;
-  GtkIconTheme *icon_theme = NULL;
   g_autofree gchar *full_path = NULL;
 
   self->header_bar = gtk_header_bar_new ();
@@ -602,23 +599,17 @@ static void _initialize_header_bar (FrogrMainView *self)
   self->menu_model = G_MENU_MODEL (gtk_builder_get_object (self->builder, "menu-button"));
   extract_accels_from_menu (self->menu_model, self->gtk_app);
 
-  menu = gtk_menu_new_from_model (self->menu_model);
-  gtk_widget_set_halign (menu, GTK_ALIGN_END);
-
   g_action_map_add_action_entries (G_ACTION_MAP (self),
                                    win_entries, G_N_ELEMENTS (win_entries),
                                    self);
 
   /* We add the menu button separately */
 
-  icon_theme = gtk_icon_theme_get_default ();
-  menu_image = gtk_icon_theme_has_icon (icon_theme, MENU_BUTTON_ICON)
-    ? gtk_image_new_from_icon_name (MENU_BUTTON_ICON, GTK_ICON_SIZE_MENU)
-    : gtk_image_new_from_icon_name (MENU_BUTTON_ICON_FALLBACK, GTK_ICON_SIZE_MENU);
-
   header_item = gtk_menu_button_new ();
-  gtk_button_set_image (GTK_BUTTON (header_item), menu_image);
-  gtk_menu_button_set_popup (GTK_MENU_BUTTON (header_item), menu);
+  gtk_button_set_image (GTK_BUTTON (header_item),
+                        gtk_image_new_from_icon_name (MENU_BUTTON_ICON, GTK_ICON_SIZE_MENU));
+  gtk_widget_set_tooltip_text (header_item, _("Main Menu"));
+  gtk_menu_button_set_menu_model (GTK_MENU_BUTTON (header_item), self->menu_model);
   gtk_widget_show (header_item);
   gtk_header_bar_pack_end (GTK_HEADER_BAR (self->header_bar), header_item);
 
@@ -1077,16 +1068,27 @@ _on_icon_view_key_press_event (GtkWidget *widget,
   if (event->type == GDK_KEY_PRESS && event->keyval == GDK_KEY_Menu
       && self->n_selected_pictures > 0)
     {
-      GtkMenu *menu = GTK_MENU (self->pictures_ctxt_menu);
+      GList *selected_items = NULL;
+      GdkRectangle rect;
 
-      gtk_menu_popup_at_widget (menu,
-                                widget,
-                                GDK_GRAVITY_CENTER,
-                                GDK_GRAVITY_CENTER,
-                                (GdkEvent *) event);
+      /* Point to the first selected picture */
+      selected_items = gtk_icon_view_get_selected_items (GTK_ICON_VIEW (self->icon_view));
+      gtk_icon_view_get_cell_rect (GTK_ICON_VIEW (self->icon_view), selected_items->data, NULL, &rect);
+      g_list_free_full (selected_items, (GDestroyNotify) gtk_tree_path_free);
+
+      _show_context_menu (self, rect.x + rect.width / 2, rect.y + rect.height / 2);
     }
 
   return FALSE;
+}
+
+static void
+_show_context_menu (FrogrMainView *self, gint x, gint y)
+{
+  GdkRectangle rect = { x, y, 1, 1 };
+
+  gtk_popover_set_pointing_to (GTK_POPOVER (self->pictures_ctxt_menu), &rect);
+  gtk_popover_popup (GTK_POPOVER (self->pictures_ctxt_menu));
 }
 
 static void
@@ -1257,9 +1259,12 @@ _on_icon_view_button_press_event (GtkWidget *widget,
         }
       else if (!is_primary_btn && is_single_click)
         {
-          /* Show contextual menu */
-          gtk_menu_popup_at_pointer (GTK_MENU (self->pictures_ctxt_menu),
-                                     (GdkEvent *) event);
+          gint dx, dy;
+
+          /* Show contextual menu (event coordinates are relative to the bin window) */
+          gtk_icon_view_convert_widget_to_bin_window_coords (GTK_ICON_VIEW (self->icon_view),
+                                                             0, 0, &dx, &dy);
+          _show_context_menu (self, event->x - dx, event->y - dy);
         }
 
       /* Free */
