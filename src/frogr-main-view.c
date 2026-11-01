@@ -102,6 +102,8 @@ struct _FrogrMainView {
 
 #if USE_HEADER_BAR
   GtkWidget *header_bar;
+  GtkWidget *title_label;
+  GtkWidget *subtitle_label;
 #endif
   GtkWidget *main_stack;
   GtkWidget *scrolled_window;
@@ -118,7 +120,6 @@ struct _FrogrMainView {
 
   GtkTreeModel *tree_model;
   GtkTreePath *reference_picture;
-  guint sb_context_id;
 
   GtkBuilder *builder;
   GMenuModel *menu_model;
@@ -150,7 +151,7 @@ static void _initialize_header_bar (FrogrMainView *self);
 static void _add_item_to_header_bar (FrogrMainView *self, HeaderBarItemPosition pos, const gchar *action_name, const gchar *icon_name, const gchar *label, const gchar *tooltip_text, const gchar *accel);
 #else
 static void _initialize_menubar_and_toolbar (FrogrMainView *self);
-static GtkToolItem *_create_toolbar_item (const gchar *action_name, const gchar *icon_name, const gchar *label, const gchar *tooltip_text);
+static GtkWidget *_create_toolbar_item (const gchar *action_name, const gchar *icon_name, const gchar *label, const gchar *tooltip_text);
 #endif
 static gboolean _maybe_show_auth_dialog_on_idle (FrogrMainView *self);
 
@@ -175,9 +176,9 @@ static void _on_icon_view_drag_data_received (GtkWidget *widget,
                                               guint info, guint time,
                                               gpointer data);
 
-gboolean _on_icon_view_key_press_event (GtkWidget *widget,
-                                        GdkEventKey *event,
-                                        gpointer data);
+static gboolean _on_icon_view_key_press_event (GtkWidget *widget,
+                                               GdkEventKey *event,
+                                               gpointer data);
 
 static void _show_context_menu (FrogrMainView *self, gint x, gint y);
 static void _clear_reference_picture (FrogrMainView *self);
@@ -187,9 +188,9 @@ static void _handle_selection_for_button_event_and_path (FrogrMainView *self,
                                                          GdkEventButton *event,
                                                          GtkTreePath *path);
 
-gboolean _on_icon_view_button_press_event (GtkWidget *widget,
-                                           GdkEventButton *event,
-                                           gpointer data);
+static gboolean _on_icon_view_button_press_event (GtkWidget *widget,
+                                                  GdkEventButton *event,
+                                                  gpointer data);
 
 static gboolean _on_main_view_delete_event (GtkWidget *widget,
                                             GdkEvent *event,
@@ -445,7 +446,6 @@ _initialize_ui (FrogrMainView *self)
   self->progress_dialog = progress_dialog;
   self->progress_bar = progress_bar;
   self->progress_is_showing = FALSE;
-  self->state_description = NULL;
 
   /* Initialize model */
   self->tree_model = GTK_TREE_MODEL (gtk_list_store_new (3,
@@ -464,11 +464,6 @@ _initialize_ui (FrogrMainView *self)
   gtk_widget_set_has_tooltip (icon_view, TRUE);
 
   gtk_window_set_default_size (GTK_WINDOW (self), MINIMUM_WINDOW_WIDTH, MINIMUM_WINDOW_HEIGHT);
-
-  /* Init status bar */
-  self->sb_context_id =
-    gtk_statusbar_get_context_id (GTK_STATUSBAR (self->status_bar),
-                                  "Status bar messages");
 
   /* Connect signals */
   g_signal_connect (G_OBJECT (self), "delete-event",
@@ -492,7 +487,13 @@ _initialize_ui (FrogrMainView *self)
                     G_CALLBACK(_progress_dialog_delete_event),
                     self);
 
-  gtk_builder_connect_signals (builder, self);
+  g_signal_connect (G_OBJECT (self->icon_view), "button-press-event",
+                    G_CALLBACK (_on_icon_view_button_press_event),
+                    self);
+
+  g_signal_connect (G_OBJECT (self->icon_view), "key-press-event",
+                    G_CALLBACK (_on_icon_view_key_press_event),
+                    self);
 
   /* Update window title */
   _update_window_title (self, FALSE);
@@ -576,9 +577,25 @@ static void _initialize_header_bar (FrogrMainView *self)
 {
   GtkWidget *toolbar = NULL;
   GtkWidget *header_item = NULL;
+  GtkWidget *title_box = NULL;
   g_autofree gchar *full_path = NULL;
 
   self->header_bar = gtk_header_bar_new ();
+
+  /* Custom title, to show the project's directory below its name */
+  title_box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
+  gtk_widget_set_valign (title_box, GTK_ALIGN_CENTER);
+  self->title_label = gtk_label_new (NULL);
+  gtk_label_set_ellipsize (GTK_LABEL (self->title_label), PANGO_ELLIPSIZE_END);
+  gtk_style_context_add_class (gtk_widget_get_style_context (self->title_label), "title");
+  gtk_box_pack_start (GTK_BOX (title_box), self->title_label, FALSE, FALSE, 0);
+  self->subtitle_label = gtk_label_new (NULL);
+  gtk_label_set_ellipsize (GTK_LABEL (self->subtitle_label), PANGO_ELLIPSIZE_START);
+  gtk_style_context_add_class (gtk_widget_get_style_context (self->subtitle_label), "subtitle");
+  gtk_style_context_add_class (gtk_widget_get_style_context (self->subtitle_label), "dim-label");
+  gtk_box_pack_start (GTK_BOX (title_box), self->subtitle_label, FALSE, FALSE, 0);
+  gtk_widget_show_all (title_box);
+  gtk_header_bar_set_custom_title (GTK_HEADER_BAR (self->header_bar), title_box);
 
   /* Make sure that the toolbar is not visible when using hte header bar */
   toolbar = GTK_WIDGET (gtk_builder_get_object (self->builder, "toolbar"));
@@ -648,9 +665,7 @@ _add_item_to_header_bar (FrogrMainView *self, HeaderBarItemPosition pos, const g
 static void _initialize_menubar_and_toolbar (FrogrMainView *self)
 {
   GtkWidget *toolbar = NULL;
-  GtkToolItem *toolbar_items[7];
   g_autofree gchar *full_path = NULL;
-  gint i;
 
   /* Menu bar */
   full_path = g_strdup_printf ("%s/" UI_MENU_BAR_FILE, frogr_util_get_app_data_dir ());
@@ -668,34 +683,27 @@ static void _initialize_menubar_and_toolbar (FrogrMainView *self)
   toolbar = GTK_WIDGET (gtk_builder_get_object (self->builder, "toolbar"));
   gtk_widget_show (toolbar);
 
-  toolbar_items[0] = _create_toolbar_item ("win.open-project", "document-open", _("Open"), _("Open Existing Project"));
-  toolbar_items[1] = _create_toolbar_item ("win.save-project", "document-save", _("Save"), _("Save Current Project"));
-  toolbar_items[2] = gtk_separator_tool_item_new ();
-  toolbar_items[3] = _create_toolbar_item ("win.add-pictures", "list-add", _("Add"), _("Add"));
-  toolbar_items[4] = _create_toolbar_item ("win.remove-pictures", "list-remove", _("Remove"), _("Remove"));
-  toolbar_items[5] = gtk_separator_tool_item_new ();
-  toolbar_items[6] = _create_toolbar_item ("win.upload-all", "go-up", _("Upload"), _("Upload"));
-
-  for (i = 0; i < G_N_ELEMENTS (toolbar_items); ++i)
-    gtk_toolbar_insert (GTK_TOOLBAR (toolbar), toolbar_items[i], i);
-
-  gtk_style_context_add_class (gtk_widget_get_style_context (toolbar),
-                               GTK_STYLE_CLASS_PRIMARY_TOOLBAR);
+  gtk_box_pack_start (GTK_BOX (toolbar), _create_toolbar_item ("win.open-project", "document-open", _("Open"), _("Open Existing Project")), FALSE, FALSE, 0);
+  gtk_box_pack_start (GTK_BOX (toolbar), _create_toolbar_item ("win.save-project", "document-save", _("Save"), _("Save Current Project")), FALSE, FALSE, 0);
+  gtk_box_pack_start (GTK_BOX (toolbar), gtk_separator_new (GTK_ORIENTATION_VERTICAL), FALSE, FALSE, 0);
+  gtk_box_pack_start (GTK_BOX (toolbar), _create_toolbar_item ("win.add-pictures", "list-add", _("Add"), _("Add")), FALSE, FALSE, 0);
+  gtk_box_pack_start (GTK_BOX (toolbar), _create_toolbar_item ("win.remove-pictures", "list-remove", _("Remove"), _("Remove")), FALSE, FALSE, 0);
+  gtk_box_pack_start (GTK_BOX (toolbar), gtk_separator_new (GTK_ORIENTATION_VERTICAL), FALSE, FALSE, 0);
+  gtk_box_pack_start (GTK_BOX (toolbar), _create_toolbar_item ("win.upload-all", "go-up", _("Upload"), _("Upload")), FALSE, FALSE, 0);
+  gtk_widget_show_all (toolbar);
 }
 
-static GtkToolItem *
+static GtkWidget *
 _create_toolbar_item (const gchar *action_name, const gchar *icon_name, const gchar *label, const gchar *tooltip_text)
 {
-  GtkWidget *widget = NULL;
-  GtkToolItem *item = NULL;
+  GtkWidget *item = NULL;
 
-  widget = gtk_image_new_from_icon_name (icon_name, GTK_ICON_SIZE_SMALL_TOOLBAR);
-  gtk_widget_show (widget);
-
-  item = gtk_tool_button_new (widget, label);
-  gtk_tool_item_set_tooltip_text (item, tooltip_text);
+  item = gtk_button_new_with_label (label);
+  gtk_button_set_image (GTK_BUTTON (item), gtk_image_new_from_icon_name (icon_name, GTK_ICON_SIZE_BUTTON));
+  gtk_button_set_always_show_image (GTK_BUTTON (item), TRUE);
+  gtk_button_set_relief (GTK_BUTTON (item), GTK_RELIEF_NONE);
+  gtk_widget_set_tooltip_text (item, tooltip_text);
   gtk_actionable_set_action_name (GTK_ACTIONABLE (item), action_name);
-  gtk_widget_show (GTK_WIDGET (item));
 
   return item;
 }
@@ -780,8 +788,10 @@ _update_window_title (FrogrMainView *self, gboolean dirty)
     ? g_strdup_printf ("%s", self->project_dir)
     : NULL;
 
-  gtk_header_bar_set_title (GTK_HEADER_BAR (self->header_bar), title);
-  gtk_header_bar_set_subtitle (GTK_HEADER_BAR (self->header_bar), subtitle);
+  gtk_label_set_text (GTK_LABEL (self->title_label), title);
+  gtk_label_set_text (GTK_LABEL (self->subtitle_label), subtitle);
+  gtk_widget_set_visible (self->subtitle_label, subtitle != NULL);
+  gtk_window_set_title (GTK_WINDOW (self), title);
 
 #else /* !USE_HEADER_BAR */
 
@@ -1045,7 +1055,7 @@ _on_icon_view_drag_data_received (GtkWidget *widget,
   gtk_drag_finish (context, TRUE, FALSE, time);
 }
 
-gboolean
+static gboolean
 _on_icon_view_key_press_event (GtkWidget *widget,
                                GdkEventKey *event,
                                gpointer data)
@@ -1215,7 +1225,7 @@ _handle_selection_for_button_event_and_path (FrogrMainView *self,
   _update_reference_picture (self, path);
 }
 
-gboolean
+static gboolean
 _on_icon_view_button_press_event (GtkWidget *widget,
                                   GdkEventButton *event,
                                   gpointer data)
@@ -2329,18 +2339,7 @@ frogr_main_view_set_status_text (FrogrMainView *self,
                                  const gchar *text)
 {
   g_return_if_fail(FROGR_IS_MAIN_VIEW (self));
-
-  /* Pop old message if present */
-  gtk_statusbar_pop (GTK_STATUSBAR (self->status_bar),
-                     self->sb_context_id);
-
-  if (text != NULL)
-    {
-      /* Push new message */
-      gtk_statusbar_push (GTK_STATUSBAR (self->status_bar),
-                          self->sb_context_id,
-                          text);
-    }
+  gtk_label_set_text (GTK_LABEL (self->status_bar), text ? text : "");
 }
 
 void

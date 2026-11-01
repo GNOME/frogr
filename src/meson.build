@@ -65,7 +65,6 @@ executable(
     sources: frogr_sources,
     include_directories: frogr_top_dir,
     dependencies: frogr_deps,
-    link_args: '-rdynamic',
     link_with: flicksoup,
     install: true
 )
