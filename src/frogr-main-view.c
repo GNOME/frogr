@@ -29,6 +29,7 @@
 #include "frogr-global-defs.h"
 #include "frogr-model.h"
 #include "frogr-picture.h"
+#include "frogr-picture-grid.h"
 #include "frogr-util.h"
 
 #include <config.h>
@@ -106,20 +107,15 @@ struct _FrogrMainView {
   GtkWidget *subtitle_label;
 #endif
   GtkWidget *main_stack;
-  GtkWidget *scrolled_window;
   GtkWidget *empty_state_vbox;
-  GtkWidget *icon_view;
+  GtkWidget *picture_grid;
   GtkWidget *status_bar;
-
-  GtkWidget *pictures_ctxt_menu;
 
   GtkWidget *progress_dialog;
   GtkWidget *progress_bar;
   gboolean progress_is_showing;
   gchar* state_description;
 
-  GtkTreeModel *tree_model;
-  GtkTreePath *reference_picture;
 
   GtkBuilder *builder;
   GMenuModel *menu_model;
@@ -127,13 +123,6 @@ struct _FrogrMainView {
 
 G_DEFINE_TYPE (FrogrMainView, frogr_main_view, GTK_TYPE_APPLICATION_WINDOW)
 
-
-/* Icon view treeview */
-enum {
-  FILEURI_COL,
-  PIXBUF_COL,
-  FPICTURE_COL
-};
 
 #if USE_HEADER_BAR
 typedef enum {
@@ -168,42 +157,17 @@ static void _quit_application (FrogrMainView *self);
 
 static void _populate_accounts_submenu (FrogrMainView *self);
 
-static void _initialize_drag_n_drop (FrogrMainView *self);
-static void _on_icon_view_drag_data_received (GtkWidget *widget,
-                                              GdkDragContext *context,
-                                              gint x, gint y,
-                                              GtkSelectionData *selection_data,
-                                              guint info, guint time,
-                                              gpointer data);
-
-static gboolean _on_icon_view_key_press_event (GtkWidget *widget,
-                                               GdkEventKey *event,
-                                               gpointer data);
-
-static void _show_context_menu (FrogrMainView *self, gint x, gint y);
-static void _clear_reference_picture (FrogrMainView *self);
-static void _update_reference_picture (FrogrMainView *self,
-                                       GtkTreePath *new_path);
-static void _handle_selection_for_button_event_and_path (FrogrMainView *self,
-                                                         GdkEventButton *event,
-                                                         GtkTreePath *path);
-
-static gboolean _on_icon_view_button_press_event (GtkWidget *widget,
-                                                  GdkEventButton *event,
-                                                  gpointer data);
-
 static gboolean _on_main_view_delete_event (GtkWidget *widget,
                                             GdkEvent *event,
                                             gpointer self);
 
-static gboolean _on_icon_view_query_tooltip (GtkWidget *icon_view,
-                                             gint x, gint y,
-                                             gboolean keyboard_mode,
-                                             GtkTooltip *tooltip,
-                                             gpointer data);
+static gchar *_get_tooltip_for_picture (FrogrPicture *picture, gpointer data);
 
-static void _on_icon_view_selection_changed (GtkWidget *icon_view,
-                                             gpointer data);
+static void _on_picture_grid_selection_changed (FrogrPictureGrid *grid, gpointer data);
+
+static void _on_picture_grid_picture_activated (FrogrPictureGrid *grid, gpointer data);
+
+static void _on_picture_grid_files_dropped (FrogrPictureGrid *grid, GStrv fileuris, gpointer data);
 
 static void _deselect_all_pictures (FrogrMainView *self);
 static GSList *_get_selected_pictures (FrogrMainView *self);
@@ -324,7 +288,7 @@ _initialize_ui (FrogrMainView *self)
 {
   GtkBuilder *builder;
   GtkWidget *main_vbox;
-  GtkWidget *icon_view;
+  GtkWidget *picture_grid;
   GtkWidget *status_bar;
   GtkWidget *progress_dialog;
   GtkWidget *progress_vbox;
@@ -377,11 +341,12 @@ _initialize_ui (FrogrMainView *self)
 #endif
 
   self->main_stack = GTK_WIDGET (gtk_builder_get_object (builder, "main_stack"));
-  self->scrolled_window = GTK_WIDGET (gtk_builder_get_object (builder, "scrolled_window"));
   self->empty_state_vbox = GTK_WIDGET (gtk_builder_get_object (builder, "empty_state_vbox"));
 
-  icon_view = GTK_WIDGET (gtk_builder_get_object (builder, "icon_view"));
-  self->icon_view = icon_view;
+  picture_grid = frogr_picture_grid_new ();
+  gtk_stack_add_named (GTK_STACK (self->main_stack), picture_grid, "pictures");
+  gtk_widget_show (picture_grid);
+  self->picture_grid = picture_grid;
 
   status_bar = GTK_WIDGET (gtk_builder_get_object (builder, "status_bar"));
   self->status_bar = status_bar;
@@ -418,11 +383,9 @@ _initialize_ui (FrogrMainView *self)
   gtk_builder_add_from_file (builder, full_path, NULL);
   g_free (full_path);
   ctxt_menu_model = G_MENU_MODEL (gtk_builder_get_object (builder, "context-menu"));
-  self->pictures_ctxt_menu = gtk_popover_new_from_model (icon_view, ctxt_menu_model);
-  gtk_popover_set_position (GTK_POPOVER (self->pictures_ctxt_menu), GTK_POS_BOTTOM);
-
-  /* Initialize drag'n'drop support */
-  _initialize_drag_n_drop (self);
+  frogr_picture_grid_set_context_menu (FROGR_PICTURE_GRID (picture_grid), ctxt_menu_model);
+  frogr_picture_grid_set_tooltip_func (FROGR_PICTURE_GRID (picture_grid),
+                                       _get_tooltip_for_picture, self);
 
   /* Create and hide progress bar dialog for uploading pictures */
   progress_dialog = gtk_message_dialog_new (GTK_WINDOW (self),
@@ -447,22 +410,6 @@ _initialize_ui (FrogrMainView *self)
   self->progress_bar = progress_bar;
   self->progress_is_showing = FALSE;
 
-  /* Initialize model */
-  self->tree_model = GTK_TREE_MODEL (gtk_list_store_new (3,
-                                                         G_TYPE_STRING,
-                                                         GDK_TYPE_PIXBUF,
-                                                         G_TYPE_OBJECT));
-  gtk_icon_view_set_model (GTK_ICON_VIEW (icon_view), self->tree_model);
-  gtk_icon_view_set_pixbuf_column (GTK_ICON_VIEW (icon_view), PIXBUF_COL);
-  gtk_icon_view_set_selection_mode (GTK_ICON_VIEW (icon_view),
-                                    GTK_SELECTION_MULTIPLE);
-  gtk_icon_view_set_columns (GTK_ICON_VIEW (icon_view), -1);
-  gtk_icon_view_set_item_width (GTK_ICON_VIEW (icon_view), IV_THUMB_WIDTH + IV_THUMB_PADDING);
-  gtk_icon_view_set_item_padding (GTK_ICON_VIEW (icon_view), IV_THUMB_PADDING);
-  gtk_icon_view_set_column_spacing (GTK_ICON_VIEW (icon_view), IV_THUMB_PADDING);
-  gtk_icon_view_set_row_spacing (GTK_ICON_VIEW (icon_view), IV_THUMB_PADDING);
-  gtk_widget_set_has_tooltip (icon_view, TRUE);
-
   gtk_window_set_default_size (GTK_WINDOW (self), MINIMUM_WINDOW_WIDTH, MINIMUM_WINDOW_HEIGHT);
 
   /* Connect signals */
@@ -470,12 +417,16 @@ _initialize_ui (FrogrMainView *self)
                     G_CALLBACK (_on_main_view_delete_event),
                     self);
 
-  g_signal_connect (G_OBJECT (self->icon_view), "query-tooltip",
-                    G_CALLBACK (_on_icon_view_query_tooltip),
+  g_signal_connect (G_OBJECT (self->picture_grid), "selection-changed",
+                    G_CALLBACK (_on_picture_grid_selection_changed),
                     self);
 
-  g_signal_connect (G_OBJECT (self->icon_view), "selection-changed",
-                    G_CALLBACK (_on_icon_view_selection_changed),
+  g_signal_connect (G_OBJECT (self->picture_grid), "picture-activated",
+                    G_CALLBACK (_on_picture_grid_picture_activated),
+                    self);
+
+  g_signal_connect (G_OBJECT (self->picture_grid), "files-dropped",
+                    G_CALLBACK (_on_picture_grid_files_dropped),
                     self);
 
   g_signal_connect (G_OBJECT (self->progress_dialog), "response",
@@ -487,13 +438,6 @@ _initialize_ui (FrogrMainView *self)
                     G_CALLBACK(_progress_dialog_delete_event),
                     self);
 
-  g_signal_connect (G_OBJECT (self->icon_view), "button-press-event",
-                    G_CALLBACK (_on_icon_view_button_press_event),
-                    self);
-
-  g_signal_connect (G_OBJECT (self->icon_view), "key-press-event",
-                    G_CALLBACK (_on_icon_view_key_press_event),
-                    self);
 
   /* Update window title */
   _update_window_title (self, FALSE);
@@ -1004,291 +948,6 @@ _populate_accounts_submenu (FrogrMainView *self)
   g_menu_insert_item (G_MENU (section), 1, accounts_menu);
 }
 
-static void
-_initialize_drag_n_drop (FrogrMainView *self)
-{
-  gtk_drag_dest_set (self->icon_view, GTK_DEST_DEFAULT_ALL,
-                     NULL, 0, GDK_ACTION_COPY );
-  gtk_drag_dest_add_uri_targets (self->icon_view);
-
-  g_signal_connect(G_OBJECT(self->icon_view), "drag-data-received",
-                   G_CALLBACK(_on_icon_view_drag_data_received),
-                   self);
-}
-
-static void
-_on_icon_view_drag_data_received (GtkWidget *widget,
-                                  GdkDragContext *context,
-                                  gint x, gint y,
-                                  GtkSelectionData *selection_data,
-                                  guint info, guint time,
-                                  gpointer data)
-{
-  FrogrMainView *self = NULL;
-  GdkAtom target;
-  GSList *fileuris_list = NULL;
-  g_auto(GStrv) fileuris_array = NULL;
-  gint i;
-
-  self = FROGR_MAIN_VIEW (data);
-
-  /* Do nothing when the application is busy doing something else */
-  if (FROGR_STATE_IS_BUSY(frogr_controller_get_state (self->controller)))
-    return;
-
-  target = gtk_selection_data_get_target (selection_data);
-  if (!gtk_targets_include_uri (&target, 1))
-    return;
-
-  fileuris_array = gtk_selection_data_get_uris (selection_data);;
-  for (i = 0;  fileuris_array[i]; i++)
-    {
-      if (fileuris_array[i] && fileuris_array[i][0] != '\0')
-        fileuris_list = g_slist_append (fileuris_list, g_strdup (fileuris_array[i]));
-    }
-
-  /* Load pictures */
-  if (fileuris_list != NULL)
-    _load_pictures (FROGR_MAIN_VIEW (self), fileuris_list);
-
-  /* Finish drag and drop */
-  gtk_drag_finish (context, TRUE, FALSE, time);
-}
-
-static gboolean
-_on_icon_view_key_press_event (GtkWidget *widget,
-                               GdkEventKey *event,
-                               gpointer data)
-{
-  FrogrMainView *self = FROGR_MAIN_VIEW (data);
-
-  /* Actions are only allowed in IDLE state */
-  if (frogr_controller_get_state (self->controller) != FROGR_STATE_IDLE)
-    return TRUE;
-
-  /* Do nothing if there's no picture loaded yet */
-  if (!_n_pictures (self))
-    return TRUE;
-
-  /* Remove selected pictures if pressed Supr */
-  if ((event->type == GDK_KEY_PRESS) && (event->keyval == GDK_KEY_Delete))
-    _remove_selected_pictures (self);
-
-  /* Show contextual menu if pressed the 'Menu' key */
-  if (event->type == GDK_KEY_PRESS && event->keyval == GDK_KEY_Menu
-      && self->n_selected_pictures > 0)
-    {
-      GList *selected_items = NULL;
-      GdkRectangle rect;
-
-      /* Point to the first selected picture */
-      selected_items = gtk_icon_view_get_selected_items (GTK_ICON_VIEW (self->icon_view));
-      gtk_icon_view_get_cell_rect (GTK_ICON_VIEW (self->icon_view), selected_items->data, NULL, &rect);
-      g_list_free_full (selected_items, (GDestroyNotify) gtk_tree_path_free);
-
-      _show_context_menu (self, rect.x + rect.width / 2, rect.y + rect.height / 2);
-    }
-
-  return FALSE;
-}
-
-static void
-_show_context_menu (FrogrMainView *self, gint x, gint y)
-{
-  GdkRectangle rect = { x, y, 1, 1 };
-
-  gtk_popover_set_pointing_to (GTK_POPOVER (self->pictures_ctxt_menu), &rect);
-  gtk_popover_popup (GTK_POPOVER (self->pictures_ctxt_menu));
-}
-
-static void
-_clear_reference_picture (FrogrMainView *self)
-{
-  if (self->reference_picture)
-    {
-      gtk_tree_path_free (self->reference_picture);
-      self->reference_picture = NULL;
-    }
-}
-
-static void
-_update_reference_picture (FrogrMainView *self, GtkTreePath *new_path)
-{
-  _clear_reference_picture (self);
-  if (new_path)
-    self->reference_picture = gtk_tree_path_copy (new_path);
-}
-
-static void
-_handle_selection_for_button_event_and_path (FrogrMainView *self,
-                                             GdkEventButton *event,
-                                             GtkTreePath *path)
-{
-  gboolean using_primary_key = event->state & GDK_CONTROL_MASK;
-  gboolean using_shift_key = event->state & GDK_SHIFT_MASK;
-  gboolean is_single_click = event->type == GDK_BUTTON_PRESS;
-  gboolean is_double_click = event->type == GDK_2BUTTON_PRESS;
-  gboolean is_primary_btn = event->button == 1;
-  gboolean path_selected = gtk_icon_view_path_is_selected (GTK_ICON_VIEW (self->icon_view), path);
-
-  /* Clicking with the secondary button in a selected element means
-     we just want to open the contextual menu, so do nothing */
-  if (path_selected && !is_primary_btn)
-    return;
-
-  /* Handle simple cases (no modifiers) */
-  if (!using_primary_key && !using_shift_key)
-    {
-      gint n_selected_pictures = self->n_selected_pictures;
-
-      if (!is_double_click)
-        _deselect_all_pictures (self);
-
-      /* We will just select the pointed element if it's not selected yet
-         or if it is, but it belongs to a multiple selection previously done */
-      if (!path_selected || n_selected_pictures > 1)
-        {
-          gtk_icon_view_select_path (GTK_ICON_VIEW (self->icon_view), path);
-          _update_reference_picture (self, path);
-        }
-
-      /* Already handled */
-      return;
-    }
-
-  /* Handle special cases with Control/Command */
-  if (using_primary_key)
-    {
-      /* Ignore double and triple clicks with Control/Command (treat them as separate clicks) */
-      if (!is_single_click)
-        return;
-
-      /* When combined with Shift and clicking in a not previously selected
-         item, we will just extend the selection through the 'Shift' code path. */
-      if (!using_shift_key || path_selected)
-        {
-          if (!using_shift_key)
-            _clear_reference_picture (self);
-
-          if (path_selected)
-            gtk_icon_view_unselect_path (GTK_ICON_VIEW (self->icon_view), path);
-          else
-            {
-              gtk_icon_view_select_path (GTK_ICON_VIEW (self->icon_view), path);
-              _update_reference_picture (self, path);
-            }
-
-          /* Already handled */
-          return;
-        }
-    }
-
-  /* Finally, handle special cases with Shift */
-  if (self->reference_picture)
-    {
-      GtkTreeIter start_iter;
-      if (gtk_tree_model_get_iter (self->tree_model, &start_iter, self->reference_picture))
-        {
-          GtkTreePath *start_path = self->reference_picture;
-          GtkTreePath *end_path = path;
-          GtkTreePath *current_path = NULL;
-
-          /* Swap paths if needed */
-          if (gtk_tree_path_compare (start_path, end_path) > 0)
-            {
-              GtkTreePath *tmp_path = start_path;
-              start_path = end_path;
-              end_path = tmp_path;
-            }
-
-          /* If not using Control/Command (otherwise we would keep the current selection)
-             we first unselect everything and then start selecting, but keeping
-             the reference icon anyway, since we will just extend from there */
-          if (!using_primary_key)
-            gtk_icon_view_unselect_all (GTK_ICON_VIEW (self->icon_view));
-
-          current_path = gtk_tree_path_copy (start_path);
-          while (gtk_tree_path_compare (current_path, end_path) <= 0)
-            {
-              gtk_icon_view_select_path (GTK_ICON_VIEW (self->icon_view), current_path);
-              gtk_tree_path_next(current_path);
-            }
-          gtk_tree_path_free (current_path);
-        }
-
-      /* Already handled */
-      return;
-    }
-
-  /* If nothing was previously selected when using Shift, treat it as a normal click */
-  gtk_icon_view_select_path (GTK_ICON_VIEW (self->icon_view), path);
-  _update_reference_picture (self, path);
-}
-
-static gboolean
-_on_icon_view_button_press_event (GtkWidget *widget,
-                                  GdkEventButton *event,
-                                  gpointer data)
-{
-  FrogrMainView *self = FROGR_MAIN_VIEW (data);
-  gboolean using_primary_key = event->state & GDK_CONTROL_MASK;
-  gboolean using_shift_key = event->state & GDK_SHIFT_MASK;
-  GtkTreePath *new_path = NULL;
-
-  /* Grab the focus, as we will be handling events manually */
-  gtk_widget_grab_focus(widget);
-
-  /* Actions are only allowed in IDLE state */
-  if (frogr_controller_get_state (self->controller) != FROGR_STATE_IDLE)
-    return TRUE;
-
-  /* Only left and right clicks are supported */
-  if (event->button != 1 && event->button != 3)
-    return TRUE;
-
-  /* Do nothing if there's no picture loaded yet */
-  if (!_n_pictures (self))
-    return TRUE;
-
-  /* Check if we clicked on top of an item */
-  if (gtk_icon_view_get_item_at_pos (GTK_ICON_VIEW (self->icon_view),
-                                     event->x, event->y, &new_path, NULL))
-    {
-      gboolean is_primary_btn = event->button == 1;
-      gboolean is_single_click = event->type == GDK_BUTTON_PRESS;
-      gboolean is_double_click = event->type == GDK_2BUTTON_PRESS;
-
-      /* Decide whether we need to change the selection and how */
-      _handle_selection_for_button_event_and_path (self, event, new_path);
-
-      /* Perform the right action: edit picture or show ctxt menu */
-      if (is_primary_btn && is_double_click && !using_primary_key)
-        {
-          /* edit selected item */
-          _edit_selected_pictures (self);
-        }
-      else if (!is_primary_btn && is_single_click)
-        {
-          gint dx, dy;
-
-          /* Show contextual menu (event coordinates are relative to the bin window) */
-          gtk_icon_view_convert_widget_to_bin_window_coords (GTK_ICON_VIEW (self->icon_view),
-                                                             0, 0, &dx, &dy);
-          _show_context_menu (self, event->x - dx, event->y - dy);
-        }
-
-      /* Free */
-      gtk_tree_path_free (new_path);
-      return TRUE;
-    }
-
-  /* Make sure we reset everything if simply clicking outside of any picture*/
-  if (!using_primary_key && !using_shift_key)
-    _deselect_all_pictures (self);
-
-  return FALSE;
-}
-
 static gboolean
 _on_main_view_delete_event (GtkWidget *widget,
                             GdkEvent *event,
@@ -1298,143 +957,92 @@ _on_main_view_delete_event (GtkWidget *widget,
   return TRUE;
 }
 
-static gboolean
-_on_icon_view_query_tooltip (GtkWidget *icon_view,
-                             gint x, gint y,
-                             gboolean keyboard_mode,
-                             GtkTooltip *tooltip,
-                             gpointer data)
+static gchar *
+_get_tooltip_for_picture (FrogrPicture *picture, gpointer data)
 {
-  FrogrMainView *self = NULL;
-  GtkTreePath *path;
-  gint bw_x;
-  gint bw_y;
-
-  /* No tooltips in keyboard mode... yet */
-  if (keyboard_mode)
-    return FALSE;
-
-  self = FROGR_MAIN_VIEW (data);
+  FrogrMainView *self = FROGR_MAIN_VIEW (data);
+  g_autofree gchar *title_markup = NULL;
+  g_autofree gchar *filesize = NULL;
+  g_autofree gchar *filesize_str = NULL;
+  g_autofree gchar *filesize_markup = NULL;
+  g_autofree gchar *datetime_markup = NULL;
+  const gchar *datetime = NULL;
 
   /* Disabled by configuration */
   if (!frogr_config_get_mainview_enable_tooltips (self->config))
-    return FALSE;
+    return NULL;
 
-  /* Check whether we're asking for a tooltip over a picture */
-  gtk_icon_view_convert_widget_to_bin_window_coords (GTK_ICON_VIEW (icon_view),
-                                                     x, y, &bw_x, &bw_y);
-  if (gtk_icon_view_get_item_at_pos (GTK_ICON_VIEW (icon_view), bw_x, bw_y, &path, NULL))
+  /* Build the tooltip text with basic info: title, size */
+  filesize = frogr_util_get_datasize_string (frogr_picture_get_filesize (picture));
+  datetime = frogr_picture_get_datetime (picture);
+  if (datetime)
     {
-      g_autoptr(FrogrPicture) picture = NULL;
-      GtkTreeIter iter;
-      g_autofree gchar *tooltip_str = NULL;
-      g_autofree gchar *filesize = NULL;
-      g_autofree gchar *filesize_str = NULL;
-      g_autofree gchar *filesize_markup = NULL;
-      g_autofree gchar *datetime_markup = NULL;
-      const gchar *datetime = NULL;
+      g_autofree gchar *datetime_str = NULL;
 
-      /* Get needed information */
-      gtk_tree_model_get_iter (self->tree_model, &iter, path);
-      gtk_tree_model_get (self->tree_model,
-                          &iter,
-                          FPICTURE_COL, &picture,
-                          -1);
-
-      /* Bail out here if needed */
-      if (!picture || !FROGR_IS_PICTURE (picture))
-        return FALSE;
-
-      /* Build the tooltip text with basic info: title, size */
-      filesize = frogr_util_get_datasize_string (frogr_picture_get_filesize (picture));
-      datetime = frogr_picture_get_datetime (picture);
-      if (datetime)
-        {
-          g_autofree gchar *datetime_str = NULL;
-
-          /* String showind the date and time a picture was taken */
-          datetime_str = g_strdup_printf (_("Taken: %s"), datetime);
-          datetime_markup = g_strdup_printf ("\n<i>%s</i>", datetime_str);
-        }
-
-      filesize_str = g_strdup_printf (_("File size: %s"), filesize);
-      filesize_markup = g_strdup_printf ("<i>%s</i>", filesize_str);
-
-      tooltip_str = g_strdup_printf ("<b>%s</b>\n%s%s",
-                                     frogr_picture_get_title (picture),
-                                     filesize_markup,
-                                     datetime_markup ? datetime_markup : "");
-
-      gtk_tooltip_set_markup (tooltip, tooltip_str);
-
-      /* Free memory */
-      gtk_tree_path_free (path);
-      return TRUE;
+      /* String showind the date and time a picture was taken */
+      datetime_str = g_strdup_printf (_("Taken: %s"), datetime);
+      datetime_markup = g_markup_printf_escaped ("\n<i>%s</i>", datetime_str);
     }
 
-  return FALSE;
+  filesize_str = g_strdup_printf (_("File size: %s"), filesize);
+  filesize_markup = g_markup_printf_escaped ("<i>%s</i>", filesize_str);
+
+  title_markup = g_markup_printf_escaped ("<b>%s</b>", frogr_picture_get_title (picture));
+
+  return g_strdup_printf ("%s\n%s%s", title_markup, filesize_markup,
+                          datetime_markup ? datetime_markup : "");
 }
 
 static void
-_on_icon_view_selection_changed (GtkWidget *icon_view, gpointer data)
+_on_picture_grid_selection_changed (FrogrPictureGrid *grid, gpointer data)
 {
   FrogrMainView *self = FROGR_MAIN_VIEW (data);
-  GList *selected_pictures = NULL;
-  gint len = 0;
 
   /* We save the value here to avoid traversing all the list whenever
      we need to check the number of selected pictures */
-  selected_pictures =
-    gtk_icon_view_get_selected_items (GTK_ICON_VIEW (self->icon_view));
-
-  len = g_list_length (selected_pictures);
-  g_list_free_full (selected_pictures, (GDestroyNotify)gtk_tree_path_free);
-
-  self->n_selected_pictures = len;
+  self->n_selected_pictures = frogr_picture_grid_get_n_selected (grid);
 
   /* Update sensitiveness for actions */
   _update_sensitiveness (self);
 }
 
 static void
+_on_picture_grid_picture_activated (FrogrPictureGrid *grid, gpointer data)
+{
+  _edit_selected_pictures (FROGR_MAIN_VIEW (data));
+}
+
+static void
+_on_picture_grid_files_dropped (FrogrPictureGrid *grid, GStrv fileuris, gpointer data)
+{
+  FrogrMainView *self = FROGR_MAIN_VIEW (data);
+  GSList *fileuris_list = NULL;
+  gint i;
+
+  /* Do nothing when the application is busy doing something else */
+  if (FROGR_STATE_IS_BUSY (frogr_controller_get_state (self->controller)))
+    return;
+
+  for (i = 0; fileuris[i]; i++)
+    {
+      if (fileuris[i][0] != '\0')
+        fileuris_list = g_slist_append (fileuris_list, g_strdup (fileuris[i]));
+    }
+
+  if (fileuris_list != NULL)
+    _load_pictures (self, fileuris_list);
+}
+
+static void
 _deselect_all_pictures (FrogrMainView *self)
 {
-  gtk_icon_view_unselect_all (GTK_ICON_VIEW (self->icon_view));
-  _clear_reference_picture (self);
+  frogr_picture_grid_unselect_all (FROGR_PICTURE_GRID (self->picture_grid));
 }
 
 static GSList *
 _get_selected_pictures (FrogrMainView *self)
 {
-  GSList *pictures = NULL;
-  GList *selected_pictures;
-  GList *item;
-
-  /* Iterate over selected items */
-  selected_pictures =
-    gtk_icon_view_get_selected_items (GTK_ICON_VIEW (self->icon_view));
-  for (item = selected_pictures; item; item = g_list_next (item))
-    {
-      FrogrPicture *picture;
-      GtkTreePath *path;
-      GtkTreeIter iter;
-
-      /* Get needed information */
-      path = (GtkTreePath *)(item->data);
-      gtk_tree_model_get_iter (self->tree_model, &iter, path);
-      gtk_tree_model_get (self->tree_model,
-                          &iter,
-                          FPICTURE_COL, &picture,
-                          -1);
-
-      /* Add the picture to the list */
-      pictures = g_slist_prepend (pictures, picture);
-      gtk_tree_path_free (path);
-    }
-
-  g_list_free (selected_pictures);
-
-  return pictures;
+  return frogr_picture_grid_get_selected (FROGR_PICTURE_GRID (self->picture_grid));
 }
 
 static gint
@@ -1786,12 +1394,7 @@ static void
 _reorder_pictures (FrogrMainView *self, SortingCriteria criteria, gboolean reversed)
 {
   GSList *list_as_loaded = NULL;
-  GSList *current_item = NULL;
-  g_autoptr(GSList) current_list = NULL;
   g_autofree gchar *property_name = NULL;
-  g_autofree gint *new_order = 0;
-  gint current_pos = 0;
-  gint new_pos = 0;
 
   self->sorting_criteria = criteria;
   self->sorting_reversed = reversed;
@@ -1822,11 +1425,6 @@ _reorder_pictures (FrogrMainView *self, SortingCriteria criteria, gboolean rever
       g_assert_not_reached ();
     }
 
-  /* Temporarily save the current list, and alloc an array to
-     represent the new order compared to the old positions */
-  current_list = g_slist_copy (self->sorted_pictures);
-  new_order = g_new0 (gint, g_slist_length (current_list));
-
   /* Use the original list (as loaded) as reference for sorting */
   list_as_loaded = g_slist_copy (frogr_model_get_pictures (self->model));
   if (property_name)
@@ -1843,14 +1441,8 @@ _reorder_pictures (FrogrMainView *self, SortingCriteria criteria, gboolean rever
   if (reversed)
     self->sorted_pictures = g_slist_reverse (self->sorted_pictures);
 
-  /* Build the new_order array and update the treeview */
-  current_pos = 0;
-  for (current_item = current_list; current_item; current_item = g_slist_next (current_item))
-    {
-      new_pos = g_slist_index (self->sorted_pictures, current_item->data);
-      new_order[new_pos] = current_pos++;
-    }
-  gtk_list_store_reorder (GTK_LIST_STORE (self->tree_model), new_order);
+  /* Update the view */
+  frogr_picture_grid_reorder (FROGR_PICTURE_GRID (self->picture_grid), self->sorted_pictures);
 }
 
 static void
@@ -1916,20 +1508,8 @@ _model_picture_added (FrogrController *controller,
                       gpointer data)
 {
   FrogrMainView *self = FROGR_MAIN_VIEW (data);
-  GdkPixbuf *pixbuf = NULL;
-  const gchar *fileuri = NULL;
-  GtkTreeIter iter;
 
-  /* Add to GtkIconView */
-  fileuri = frogr_picture_get_fileuri (picture);
-  pixbuf = frogr_picture_get_pixbuf (picture);
-
-  gtk_list_store_append (GTK_LIST_STORE (self->tree_model), &iter);
-  gtk_list_store_set (GTK_LIST_STORE (self->tree_model), &iter,
-                      FILEURI_COL, fileuri,
-                      PIXBUF_COL, pixbuf,
-                      FPICTURE_COL, picture,
-                      -1);
+  frogr_picture_grid_append (FROGR_PICTURE_GRID (self->picture_grid), picture);
 
   /* Update the list */
   self->sorted_pictures = g_slist_append (self->sorted_pictures,
@@ -1949,38 +1529,16 @@ _model_picture_removed (FrogrController *controller,
                         gpointer data)
 {
   FrogrMainView *self = FROGR_MAIN_VIEW (data);
-  GtkTreeModel *tree_model = NULL;
-  GtkTreeIter iter;
+  GSList *item = NULL;
 
-  /* Check items in the icon_view */
-  tree_model = gtk_icon_view_get_model (GTK_ICON_VIEW (self->icon_view));
-  if (gtk_tree_model_get_iter_first (tree_model, &iter))
+  frogr_picture_grid_remove (FROGR_PICTURE_GRID (self->picture_grid), picture);
+
+  /* Update the list */
+  item = g_slist_find (self->sorted_pictures, picture);
+  if (item)
     {
-      /* Look for the picture and remove it */
-      gboolean found = FALSE;
-      do
-        {
-          g_autoptr(FrogrPicture) picture_from_ui = NULL;
-
-          /* Get needed information */
-          gtk_tree_model_get (self->tree_model,
-                              &iter,
-                              FPICTURE_COL, &picture_from_ui,
-                              -1);
-
-          if (picture_from_ui == picture)
-            {
-              /* Remove from the GtkIconView and break loop */
-              gtk_list_store_remove (GTK_LIST_STORE (self->tree_model), &iter);
-
-              /* Update the list */
-              self->sorted_pictures = g_slist_remove (self->sorted_pictures, picture);
-              g_object_unref (picture);
-
-              found = TRUE;
-            }
-        }
-      while (!found && gtk_tree_model_iter_next (tree_model, &iter));
+      self->sorted_pictures = g_slist_delete_link (self->sorted_pictures, item);
+      g_object_unref (picture);
     }
 
   /* Update upload size in state description */
@@ -1997,7 +1555,7 @@ _model_changed (FrogrController *controller, gpointer data)
 
   /* Select the right page of the stack */
   if (frogr_model_n_pictures (self->model) > 0)
-    gtk_stack_set_visible_child (GTK_STACK (self->main_stack), self->scrolled_window);
+    gtk_stack_set_visible_child (GTK_STACK (self->main_stack), self->picture_grid);
   else
     gtk_stack_set_visible_child (GTK_STACK (self->main_stack), self->empty_state_vbox);
 }
@@ -2192,6 +1750,10 @@ _update_sensitiveness_for_action (FrogrMainView *self, const gchar *name, gboole
 static void
 _update_ui (FrogrMainView *self)
 {
+  /* Pictures can only be selected and handled while idle */
+  frogr_picture_grid_set_locked (FROGR_PICTURE_GRID (self->picture_grid),
+                                 frogr_controller_get_state (self->controller) != FROGR_STATE_IDLE);
+
   /* Set sensitiveness */
   _update_sensitiveness (self);
 
@@ -2230,13 +1792,6 @@ _frogr_main_view_dispose (GObject *object)
       self->config = NULL;
     }
 
-  if (self->tree_model)
-    {
-      gtk_list_store_clear (GTK_LIST_STORE (self->tree_model));
-      g_object_unref (self->tree_model);
-      self->tree_model = NULL;
-    }
-
   if (self->builder)
     {
       g_object_unref (self->builder);
@@ -2255,7 +1810,6 @@ _frogr_main_view_finalize (GObject *object)
   g_free (self->project_dir);
   g_free (self->project_filepath);
   g_free (self->state_description);
-  gtk_tree_path_free (self->reference_picture);
 
   G_OBJECT_CLASS(frogr_main_view_parent_class)->finalize (object);
 }

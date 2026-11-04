@@ -27,6 +27,7 @@ frogr_sources = [
     'frogr-file-loader.c',
     'frogr-file-loader.h',
     'frogr-global-defs.h',
+    'frogr-gtk-compat.h',
     'frogr-group.c',
     'frogr-group.h',
     'frogr-live-entry.c',
@@ -41,11 +42,17 @@ frogr_sources = [
     'frogr-photoset.h',
     'frogr-picture.c',
     'frogr-picture.h',
+    'frogr-picture-grid.h',
     'frogr-settings-dialog.c',
     'frogr-settings-dialog.h',
     'frogr-util.c',
     'frogr-util.h',
     'main.c'
+]
+
+# Implementations specific to the version of GTK used
+frogr_sources += [
+    'gtk3/frogr-picture-grid.c',
 ]
 
 frogr_deps = [

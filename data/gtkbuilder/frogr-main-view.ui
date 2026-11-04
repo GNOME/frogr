@@ -102,24 +102,6 @@
             <property name="name">page1</property>
           </packing>
         </child>
-        <child>
-          <object class="GtkScrolledWindow" id="scrolled_window">
-            <property name="visible">True</property>
-            <property name="can_focus">True</property>
-            <property name="shadow_type">etched-in</property>
-            <child>
-              <object class="GtkIconView" id="icon_view">
-                <property name="visible">True</property>
-                <property name="can_focus">True</property>
-                <property name="margin">6</property>
-              </object>
-            </child>
-          </object>
-          <packing>
-            <property name="name">page0</property>
-            <property name="position">1</property>
-          </packing>
-        </child>
       </object>
       <packing>
         <property name="expand">True</property>
