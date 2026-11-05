@@ -37,6 +37,7 @@ gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi, GLib  # noqa: E402
 
 FROGR = sys.argv[1]
+TESTS_DIR = os.path.dirname(os.path.realpath(__file__))
 W = os.environ["FROGR_TEST_WORKDIR"]
 FLICKR_URL = os.environ["FROGR_FLICKR_BASE_URL"]
 MEDIA_DIR = os.path.join(W, "media")
@@ -483,6 +484,18 @@ def key(app, combo, window=None):
     pump(0.3)
 
 
+def key_until(app, combo, predicate, what, attempts=3):
+    """Like click_until(), for key presses (which can get lost after drag
+    and drop, for instance)"""
+    for attempt in range(attempts):
+        key(app, combo, app.window)
+        try:
+            return wait_until(predicate, timeout=3, what=what)
+        except TestFailure:
+            if attempt == attempts - 1:
+                raise
+
+
 def type_text(text):
     run("xdotool", "type", "--delay", "30", text)
     pump(0.2)
@@ -776,10 +789,11 @@ def remove_pictures():
     """Remove the selected pictures with the Delete key and the menu"""
     app = ctx.app
     items = picture_items(app)
-    click(app, items[-1])
-    key(app, "Delete", app.window)
+    view = picture_view(app)
+    click_until(app, items[-1], lambda: view.get_n_selected_children() == 1, "a selected picture")
     ctx.n_pictures -= 1
-    wait_n_pictures(app, ctx.n_pictures)
+    key_until(app, "Delete", lambda: len(picture_items(app)) == ctx.n_pictures,
+              "%d pictures in the main view" % ctx.n_pictures)
 
 
 @step
@@ -1131,6 +1145,49 @@ def about_and_help():
     wait_window_gone(app, re.compile("About"))
     choose_menu_item(app, "Help")
     wait_until(lambda: "help:frogr" in opened_uris(), what="the help to be opened")
+
+
+@step
+def drop_files():
+    """Drag and drop files from another application"""
+    app = ctx.app
+    source = subprocess.Popen([sys.executable, "-I", os.path.join(TESTS_DIR, "drag-source.py"),
+                               "1000", "100", media("pond.png")],
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        wait_until(lambda: run("xdotool", "search", "--onlyvisible", "--name", "^Drag Source$",
+                               check=False).strip(), what="the drag source window")
+        pump(0.5)
+        geometry = run("xdotool", "getwindowgeometry",
+                       run("xdotool", "search", "--onlyvisible", "--name", "^Drag Source$").split()[0])
+        sx, sy = map(int, re.search(r"Position: (-?\d+),(-?\d+)", geometry).groups())
+        tx, ty = _screen_position(app, picture_view(app))
+        n_pictures = len(picture_items(app))
+        for attempt in range(3):
+            run("xdotool", "mousemove", str(sx + 60), str(sy + 60), "mousedown", "1")
+            # Move in small steps, so that the drag starts and the target notices
+            for i in range(1, 21):
+                run("xdotool", "mousemove", str(sx + 60 + (tx - sx - 60) * i // 20),
+                    str(sy + 60 + (ty - sy - 60) * i // 20))
+                pump(0.05)
+            pump(0.5)
+            run("xdotool", "mouseup", "1")
+            try:
+                wait_until(lambda: len(picture_items(app)) == n_pictures + 1, timeout=5,
+                           what="the dropped picture to be loaded")
+                break
+            except TestFailure:
+                if attempt == 2:
+                    raise
+        screenshot("15-dropped")
+    finally:
+        source.terminate()
+        source.wait()
+    # Remove it with the context menu (GTK 3 does not get keyboard
+    # events after a drop when there is no window manager around)
+    click(app, picture_items(app)[-1], button=3)
+    activate(menu_item(app, "Remove Elements"))
+    wait_n_pictures(app, n_pictures)
 
 
 @step
