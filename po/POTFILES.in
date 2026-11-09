@@ -13,6 +13,7 @@ src/frogr-file-loader.c
 src/frogr-global-defs.h
 src/frogr-main-view.c
 src/frogr-settings-dialog.c
+src/gtk3/frogr-dialogs.c
 data/gtkbuilder/frogr-context-menu.ui
 data/gtkbuilder/frogr-main-view.ui
 data/gtkbuilder/frogr-menu-bar.ui

@@ -22,6 +22,8 @@
 
 #include "frogr-picture.h"
 #include "frogr-util.h"
+
+#include "frogr-dialogs.h"
 #include "frogr-global-defs.h"
 
 #include <config.h>
@@ -186,40 +188,22 @@ frogr_util_open_pictures_in_viewer (GSList *pictures)
   g_list_free_full (uris_list, g_free);
 }
 
-static void
-_show_message_dialog (GtkWindow *parent, const gchar *message, GtkMessageType type)
-{
-  /* Show alert */
-  GtkWidget *dialog =
-    gtk_message_dialog_new (parent,
-                            GTK_DIALOG_MODAL,
-                            type,
-                            GTK_BUTTONS_CLOSE,
-                            "%s", message);
-  gtk_window_set_title (GTK_WINDOW (dialog), APP_SHORTNAME);
-
-  g_signal_connect (G_OBJECT (dialog), "response",
-                    G_CALLBACK (gtk_widget_destroy), dialog);
-
-  gtk_widget_show (dialog);
-}
-
 void
 frogr_util_show_info_dialog (GtkWindow *parent, const gchar *message)
 {
-  _show_message_dialog (parent, message, GTK_MESSAGE_INFO);
+  frogr_dialogs_show_message (parent, FROGR_MESSAGE_INFO, message, NULL, NULL, NULL);
 }
 
 void
 frogr_util_show_warning_dialog (GtkWindow *parent, const gchar *message)
 {
-  _show_message_dialog (parent, message, GTK_MESSAGE_WARNING);
+  frogr_dialogs_show_message (parent, FROGR_MESSAGE_WARNING, message, NULL, NULL, NULL);
 }
 
 void
 frogr_util_show_error_dialog (GtkWindow *parent, const gchar *message)
 {
-  _show_message_dialog (parent, message, GTK_MESSAGE_ERROR);
+  frogr_dialogs_show_message (parent, FROGR_MESSAGE_ERROR, message, NULL, NULL, NULL);
 }
 
 static GdkPixbuf *

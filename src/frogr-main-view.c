@@ -26,6 +26,7 @@
 #include "frogr-account.h"
 #include "frogr-config.h"
 #include "frogr-controller.h"
+#include "frogr-dialogs.h"
 #include "frogr-global-defs.h"
 #include "frogr-model.h"
 #include "frogr-picture.h"
@@ -174,9 +175,7 @@ static GSList *_get_selected_pictures (FrogrMainView *self);
 static gint _n_pictures (FrogrMainView *self);
 static void _open_pictures_in_external_viewer (FrogrMainView *self);
 
-static void _open_project_dialog_response_cb (GtkDialog *dialog,
-                                              gint response,
-                                              gpointer data);
+static void _open_project_dialog_cb (const gchar *path, gpointer data);
 
 static void _open_project_dialog (FrogrMainView *self);
 
@@ -184,15 +183,11 @@ static void _save_current_project (FrogrMainView *self);
 
 static void _save_project_to_file (FrogrMainView *self, const gchar *filepath);
 
-static void _save_project_as_dialog_response_cb (GtkDialog *dialog,
-                                                 gint response,
-                                                 gpointer data);
+static void _save_project_as_dialog_cb (const gchar *path, gpointer data);
 
 static void _save_project_as_dialog (FrogrMainView *self);
 
-static void _load_pictures_dialog_response_cb (GtkDialog *dialog,
-                                              gint response,
-                                              gpointer data);
+static void _load_pictures_dialog_cb (GSList *fileuris, gpointer data);
 
 static void _load_pictures_dialog (FrogrMainView *self);
 
@@ -1053,57 +1048,19 @@ _n_pictures (FrogrMainView *self)
 }
 
 static void
-_open_project_dialog_response_cb (GtkDialog *dialog,
-                                  gint response,
-                                  gpointer data)
+_open_project_dialog_cb (const gchar *path, gpointer data)
 {
   FrogrMainView *self = FROGR_MAIN_VIEW (data);
 
-  if (response == GTK_RESPONSE_ACCEPT)
-    {
-      g_autofree gchar *filename = NULL;
-
-      filename = gtk_file_chooser_get_filename (GTK_FILE_CHOOSER (dialog));
-      if (filename != NULL)
-        {
-          /* Load from disk and update project's path */
-          if (frogr_controller_open_project_from_file (self->controller, filename))
-            _update_window_title (self, FALSE);
-        }
-    }
-
-  gtk_widget_destroy (GTK_WIDGET (dialog));
+  /* Load from disk and update project's path */
+  if (frogr_controller_open_project_from_file (self->controller, path))
+    _update_window_title (self, FALSE);
 }
 
 static void
 _open_project_dialog (FrogrMainView *self)
 {
-  GtkWidget *dialog;
-  GtkFileFilter *filter;
-
-  dialog = gtk_file_chooser_dialog_new (_("Select File"),
-                                        GTK_WINDOW (self),
-                                        GTK_FILE_CHOOSER_ACTION_OPEN,
-                                        _("_Cancel"), GTK_RESPONSE_CANCEL,
-                                        _("_Open"), GTK_RESPONSE_ACCEPT,
-                                        NULL);
-
-  gtk_file_chooser_set_select_multiple (GTK_FILE_CHOOSER (dialog), FALSE);
-  gtk_file_chooser_set_local_only (GTK_FILE_CHOOSER (dialog), TRUE);
-
-  /* Let's allow 'Frogr project files' (*.frogr) files only */
-  filter = gtk_file_filter_new ();
-  gtk_file_filter_add_pattern (filter, "*.[fF][rR][oO][gG][rR]");
-  gtk_file_filter_set_name (filter, _("Frogr Project Files"));
-  gtk_file_chooser_add_filter (GTK_FILE_CHOOSER (dialog), filter);
-
-  g_signal_connect (G_OBJECT (dialog), "response",
-                    G_CALLBACK (_open_project_dialog_response_cb), self);
-
-  gtk_dialog_set_default_response (GTK_DIALOG (dialog), GTK_RESPONSE_ACCEPT);
-
-  gtk_window_set_modal (GTK_WINDOW (dialog), TRUE);
-  gtk_widget_show (dialog);
+  frogr_dialogs_choose_project_to_open (GTK_WINDOW (self), _open_project_dialog_cb, self);
 }
 
 static void
@@ -1124,136 +1081,36 @@ _save_project_to_file (FrogrMainView *self, const gchar *filepath)
 }
 
 static void
-_save_project_as_dialog_response_cb (GtkDialog *dialog, gint response, gpointer data)
+_save_project_as_dialog_cb (const gchar *path, gpointer data)
 {
   FrogrMainView *self = FROGR_MAIN_VIEW (data);
+  g_autofree gchar *actual_path = NULL;
 
-  if (response == GTK_RESPONSE_ACCEPT)
-    {
-      g_autofree gchar *filename = NULL;
+  /* Add the '.frogr' extension if not present */
+  actual_path = g_str_has_suffix (path, ".frogr")
+    ? g_strdup (path)
+    : g_strdup_printf ("%s.frogr", path);
 
-      filename = gtk_file_chooser_get_filename (GTK_FILE_CHOOSER (dialog));
-      if (filename != NULL)
-        {
-          g_autofree gchar *actual_filename = NULL;
-
-          /* Add the '.frogr' extension if not present */
-          actual_filename = g_str_has_suffix (filename, ".frogr")
-            ? g_strdup (filename)
-            : g_strdup_printf ("%s.frogr", filename);
-
-          _save_project_to_file (self, actual_filename);
-        }
-    }
-
-  gtk_widget_destroy (GTK_WIDGET (dialog));
+  _save_project_to_file (self, actual_path);
 }
 
 static void
 _save_project_as_dialog (FrogrMainView *self)
 {
-  GtkWidget *dialog;
-
-  dialog = gtk_file_chooser_dialog_new (_("Select Destination"),
-                                        GTK_WINDOW (self),
-                                        GTK_FILE_CHOOSER_ACTION_SAVE,
-                                        _("_Cancel"), GTK_RESPONSE_CANCEL,
-                                        _("_Save"), GTK_RESPONSE_ACCEPT,
-                                        NULL);
-
-  gtk_file_chooser_set_current_name (GTK_FILE_CHOOSER (dialog), _("Untitled Project.frogr"));
-  gtk_file_chooser_set_do_overwrite_confirmation (GTK_FILE_CHOOSER (dialog), TRUE);
-  gtk_file_chooser_set_select_multiple (GTK_FILE_CHOOSER (dialog), FALSE);
-  gtk_file_chooser_set_local_only (GTK_FILE_CHOOSER (dialog), TRUE);
-
-  g_signal_connect (G_OBJECT (dialog), "response",
-                    G_CALLBACK (_save_project_as_dialog_response_cb), self);
-
-  gtk_dialog_set_default_response (GTK_DIALOG (dialog), GTK_RESPONSE_ACCEPT);
-
-  gtk_window_set_modal (GTK_WINDOW (dialog), TRUE);
-  gtk_widget_show (dialog);
+  frogr_dialogs_choose_project_to_save (GTK_WINDOW (self), _save_project_as_dialog_cb, self);
 }
 
 static void
-_load_pictures_dialog_response_cb (GtkDialog *dialog, gint response, gpointer data)
+_load_pictures_dialog_cb (GSList *fileuris, gpointer data)
 {
-  FrogrMainView *self = FROGR_MAIN_VIEW (data);
-
-  if (response == GTK_RESPONSE_ACCEPT)
-    {
-      GSList *fileuris;
-
-      /* Add selected pictures to icon view area */
-      fileuris = gtk_file_chooser_get_uris (GTK_FILE_CHOOSER (dialog));
-      if (fileuris != NULL)
-        _load_pictures (FROGR_MAIN_VIEW (self), fileuris);
-    }
-
-  gtk_widget_destroy (GTK_WIDGET (dialog));
+  /* Add selected pictures to icon view area */
+  _load_pictures (FROGR_MAIN_VIEW (data), fileuris);
 }
 
 static void
 _load_pictures_dialog (FrogrMainView *self)
 {
-  GtkWidget *dialog;
-  GtkFileFilter *all_filter;
-  GtkFileFilter *image_filter;
-#if HAVE_GSTREAMER
-  GtkFileFilter *video_filter;
-#endif
-  gint i;
-
-  const gchar * const *supported_mimetypes;
-
-  dialog = gtk_file_chooser_dialog_new (_("Select a Picture"),
-                                        GTK_WINDOW (self),
-                                        GTK_FILE_CHOOSER_ACTION_OPEN,
-                                        _("_Cancel"), GTK_RESPONSE_CANCEL,
-                                        _("_Open"), GTK_RESPONSE_ACCEPT,
-                                        NULL);
-
-  /* Set images filter */
-  all_filter = gtk_file_filter_new ();
-  image_filter = gtk_file_filter_new ();
-#if HAVE_GSTREAMER
-  video_filter = gtk_file_filter_new ();
-#endif
-
-  supported_mimetypes = frogr_util_get_supported_mimetypes ();
-  for (i = 0; supported_mimetypes[i]; i++)
-    {
-      if (g_str_has_prefix (supported_mimetypes[i], "image"))
-        gtk_file_filter_add_mime_type (image_filter, supported_mimetypes[i]);
-#if HAVE_GSTREAMER
-      else
-        gtk_file_filter_add_mime_type (video_filter, supported_mimetypes[i]);
-#endif
-
-      gtk_file_filter_add_mime_type (all_filter, supported_mimetypes[i]);
-    }
-
-  gtk_file_filter_set_name (all_filter, _("All Files"));
-  gtk_file_chooser_add_filter (GTK_FILE_CHOOSER (dialog), all_filter);
-
-  gtk_file_filter_set_name (image_filter, _("Image Files"));
-  gtk_file_chooser_add_filter (GTK_FILE_CHOOSER (dialog), image_filter);
-
-#if HAVE_GSTREAMER
-  gtk_file_filter_set_name (video_filter, _("Video Files"));
-  gtk_file_chooser_add_filter (GTK_FILE_CHOOSER (dialog), video_filter);
-#endif
-
-  gtk_file_chooser_set_select_multiple (GTK_FILE_CHOOSER (dialog), TRUE);
-  gtk_file_chooser_set_local_only (GTK_FILE_CHOOSER (dialog), FALSE);
-
-  g_signal_connect (G_OBJECT (dialog), "response",
-                    G_CALLBACK (_load_pictures_dialog_response_cb), self);
-
-  gtk_dialog_set_default_response (GTK_DIALOG (dialog), GTK_RESPONSE_ACCEPT);
-
-  gtk_window_set_modal (GTK_WINDOW (dialog), TRUE);
-  gtk_widget_show (dialog);
+  frogr_dialogs_choose_pictures (GTK_WINDOW (self), _load_pictures_dialog_cb, self);
 }
 
 static gboolean

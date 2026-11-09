@@ -24,6 +24,7 @@ frogr_sources = [
     'frogr-create-new-set-dialog.h',
     'frogr-details-dialog.c',
     'frogr-details-dialog.h',
+    'frogr-dialogs.h',
     'frogr-file-loader.c',
     'frogr-file-loader.h',
     'frogr-global-defs.h',
@@ -52,6 +53,7 @@ frogr_sources = [
 
 # Implementations specific to the version of GTK used
 frogr_sources += [
+    'gtk3/frogr-dialogs.c',
     'gtk3/frogr-picture-grid.c',
 ]
 

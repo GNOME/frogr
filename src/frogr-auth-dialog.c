@@ -21,6 +21,7 @@
 #include "frogr-auth-dialog.h"
 
 #include "frogr-controller.h"
+#include "frogr-dialogs.h"
 #include "frogr-global-defs.h"
 #include "frogr-util.h"
 
@@ -34,7 +35,7 @@
 
 static void _ask_for_authorization (GtkWindow *parent);
 
-static void _ask_for_authorization_response_cb (GtkDialog *dialog, gint response, gpointer data);
+static void _ask_for_authorization_cb (gpointer data);
 
 static void _ask_for_auth_confirmation (GtkWindow *parent);
 
@@ -45,36 +46,21 @@ static void _ask_for_auth_confirmation_response_cb (GtkDialog *dialog, gint resp
 static void
 _ask_for_authorization (GtkWindow *parent)
 {
-  GtkWidget *dialog = NULL;
-  g_autofree gchar *title = NULL;
+  g_autofree gchar *message = NULL;
 
-  dialog = gtk_message_dialog_new (parent,
-                                   GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
-                                   GTK_MESSAGE_INFO,
-                                   GTK_BUTTONS_OK,
-                                   _("Please press the button to authorize %s "
-                                     "and then come back to complete the process."),
-                                   APP_SHORTNAME);
+  message = g_strdup_printf (_("Please press the button to authorize %s "
+                               "and then come back to complete the process."),
+                             APP_SHORTNAME);
 
-  title = g_strdup_printf (_("Authorize %s"), APP_SHORTNAME);
-  gtk_window_set_title (GTK_WINDOW (dialog), title);
-
-  g_signal_connect (G_OBJECT (dialog), "response",
-                    G_CALLBACK (_ask_for_authorization_response_cb), NULL);
-
-  gtk_widget_show (dialog);
+  frogr_dialogs_show_message (parent, FROGR_MESSAGE_INFO, message, frogr_dialogs_get_ok_label (),
+                              _ask_for_authorization_cb, NULL);
 }
 
 static void
-_ask_for_authorization_response_cb (GtkDialog *dialog, gint response, gpointer data)
+_ask_for_authorization_cb (gpointer data)
 {
-  if (response == GTK_RESPONSE_OK)
-    {
-      FrogrController *controller = frogr_controller_get_instance();
-      frogr_controller_open_auth_url (controller);
-    }
-
-  gtk_widget_destroy (GTK_WIDGET (dialog));
+  FrogrController *controller = frogr_controller_get_instance();
+  frogr_controller_open_auth_url (controller);
 }
 
 static void

@@ -29,6 +29,7 @@
 #include "frogr-config.h"
 #include "frogr-create-new-set-dialog.h"
 #include "frogr-details-dialog.h"
+#include "frogr-dialogs.h"
 #include "frogr-file-loader.h"
 #include "frogr-global-defs.h"
 #include "frogr-main-view.h"
@@ -185,7 +186,7 @@ static void _show_auth_failed_dialog_and_retry (GtkWindow *parent, const gchar *
 
 static void _data_fraction_sent_cb (FspSession *session, gdouble fraction, gpointer data);
 
-static void _auth_failed_dialog_response_cb (GtkDialog *dialog, gint response, gpointer data);
+static void _auth_failed_dialog_cb (gpointer data);
 
 static void _get_auth_url_cb (GObject *obj, GAsyncResult *res, gpointer data);
 
@@ -684,20 +685,8 @@ _handle_flicksoup_error (FrogrController *self, GError *error, gboolean notify_u
 static void
 _show_auth_failed_dialog (GtkWindow *parent, const gchar *message, gboolean auto_retry)
 {
-  GtkWidget *dialog = NULL;
-
-  dialog = gtk_message_dialog_new (parent,
-                                   GTK_DIALOG_MODAL,
-                                   GTK_MESSAGE_ERROR,
-                                   GTK_BUTTONS_CLOSE,
-                                   "%s", message);
-  gtk_window_set_title (GTK_WINDOW (dialog), APP_SHORTNAME);
-
-  g_signal_connect (G_OBJECT (dialog), "response",
-                    G_CALLBACK (_auth_failed_dialog_response_cb),
-                    GINT_TO_POINTER ((gint)auto_retry));
-
-  gtk_widget_show (dialog);
+  frogr_dialogs_show_message (parent, FROGR_MESSAGE_ERROR, message, NULL,
+                              auto_retry ? _auth_failed_dialog_cb : NULL, NULL);
 }
 
 static void
@@ -715,16 +704,10 @@ _data_fraction_sent_cb (FspSession *session, gdouble fraction, gpointer data)
 }
 
 static void
-_auth_failed_dialog_response_cb (GtkDialog *dialog, gint response, gpointer data)
+_auth_failed_dialog_cb (gpointer data)
 {
-  gboolean auto_retry = (gboolean)GPOINTER_TO_INT (data);
-  if (auto_retry && response == GTK_RESPONSE_CLOSE)
-    {
-      frogr_controller_show_auth_dialog (frogr_controller_get_instance ());
-      DEBUG ("%s", "Showing the authorization dialog once again...");
-    }
-
-  gtk_widget_destroy (GTK_WIDGET (dialog));
+  frogr_controller_show_auth_dialog (frogr_controller_get_instance ());
+  DEBUG ("%s", "Showing the authorization dialog once again...");
 }
 
 static void
