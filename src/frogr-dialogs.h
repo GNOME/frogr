@@ -60,6 +60,15 @@ void frogr_dialogs_show_message (GtkWindow *parent,
                                  FrogrMessageCallback callback,
                                  gpointer data);
 
+/* Asks the user to confirm something, with a "Cancel" button and another
+   one with the given label. The callback is only called if the user
+   chooses the latter */
+void frogr_dialogs_confirm (GtkWindow *parent,
+                            const gchar *message,
+                            const gchar *accept_label,
+                            FrogrMessageCallback callback,
+                            gpointer data);
+
 void frogr_dialogs_choose_pictures (GtkWindow *parent,
                                     FrogrFilesCallback callback,
                                     gpointer data);

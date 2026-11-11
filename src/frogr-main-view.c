@@ -183,6 +183,8 @@ static void _save_current_project (FrogrMainView *self);
 
 static void _save_project_to_file (FrogrMainView *self, const gchar *filepath);
 
+static void _replace_project_confirmed_cb (gpointer data);
+
 static void _save_project_as_dialog_cb (const gchar *path, gpointer data);
 
 static void _save_project_as_dialog (FrogrMainView *self);
@@ -1081,17 +1083,46 @@ _save_project_to_file (FrogrMainView *self, const gchar *filepath)
 }
 
 static void
+_replace_project_confirmed_cb (gpointer data)
+{
+  FrogrMainView *self = FROGR_MAIN_VIEW (data);
+  const gchar *path = g_object_get_data (G_OBJECT (self), "project-path-to-replace");
+
+  if (path)
+    _save_project_to_file (self, path);
+}
+
+static void
 _save_project_as_dialog_cb (const gchar *path, gpointer data)
 {
   FrogrMainView *self = FROGR_MAIN_VIEW (data);
   g_autofree gchar *actual_path = NULL;
+  g_autofree gchar *basename = NULL;
+  g_autofree gchar *message = NULL;
 
-  /* Add the '.frogr' extension if not present */
-  actual_path = g_str_has_suffix (path, ".frogr")
-    ? g_strdup (path)
-    : g_strdup_printf ("%s.frogr", path);
+  /* The file chooser already asked about replacing the file chosen */
+  if (g_str_has_suffix (path, ".frogr"))
+    {
+      _save_project_to_file (self, path);
+      return;
+    }
 
-  _save_project_to_file (self, actual_path);
+  /* Add the '.frogr' extension, which might name another file that
+     the file chooser didn't ask about, so ask before replacing it */
+  actual_path = g_strdup_printf ("%s.frogr", path);
+  if (!g_file_test (actual_path, G_FILE_TEST_EXISTS))
+    {
+      _save_project_to_file (self, actual_path);
+      return;
+    }
+
+  basename = g_path_get_basename (actual_path);
+  message = g_strdup_printf (_("A project named “%s” already exists.\n"
+                               "Do you want to replace it?"), basename);
+  g_object_set_data_full (G_OBJECT (self), "project-path-to-replace",
+                          g_steal_pointer (&actual_path), g_free);
+  frogr_dialogs_confirm (GTK_WINDOW (self), message, _("_Replace"),
+                         _replace_project_confirmed_cb, self);
 }
 
 static void

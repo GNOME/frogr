@@ -146,6 +146,34 @@ frogr_dialogs_show_message (GtkWindow *parent,
 }
 
 void
+frogr_dialogs_confirm (GtkWindow *parent,
+                       const gchar *message,
+                       const gchar *accept_label,
+                       FrogrMessageCallback callback,
+                       gpointer data)
+{
+  GtkWidget *dialog = NULL;
+
+  dialog = gtk_message_dialog_new (parent,
+                                   GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
+                                   GTK_MESSAGE_QUESTION,
+                                   GTK_BUTTONS_NONE,
+                                   "%s", message);
+  gtk_window_set_title (GTK_WINDOW (dialog), APP_SHORTNAME);
+  gtk_dialog_add_buttons (GTK_DIALOG (dialog),
+                          _("_Cancel"), GTK_RESPONSE_CANCEL,
+                          accept_label, GTK_RESPONSE_ACCEPT,
+                          NULL);
+  gtk_dialog_set_default_response (GTK_DIALOG (dialog), GTK_RESPONSE_CANCEL);
+
+  g_signal_connect (G_OBJECT (dialog), "response",
+                    G_CALLBACK (_message_dialog_response_cb),
+                    _dialog_data_new (G_CALLBACK (callback), data));
+
+  gtk_widget_show (dialog);
+}
+
+void
 frogr_dialogs_choose_pictures (GtkWindow *parent,
                                FrogrFilesCallback callback,
                                gpointer data)

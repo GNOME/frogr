@@ -371,6 +371,11 @@ def wait_alert(app, text):
                       what="message dialog %r" % (text.pattern if isinstance(text, re.Pattern) else text))
 
 
+def alert_shown(app, text):
+    return any(w.get_role_name() in ("alert", "dialog") and
+               find_all(w, role="label", name=re.compile(text)) for w in toplevels(app))
+
+
 def wait_window_gone(app, name):
     wait_until(lambda: not any(_matches(w, None, name, None) for w in toplevels(app)),
                what="window %r to close" % name)
@@ -997,13 +1002,7 @@ def open_in_external_viewer():
 def save_project():
     """Save the project, and check the details edited so far"""
     app = ctx.app
-    key(app, "ctrl+shift+s", app.window)
-    chooser = wait_window(app, "Select Destination")
-    name = find(chooser, pred=lambda a: a.get_role_name() in ("text", "entry") and
-                "Untitled Project" in (text_of(a) or ""))
-    set_text(app, name, PROJECT_FILE)
-    key(app, "Return")
-    wait_window_gone(app, "Select Destination")
+    save_project_as(app, PROJECT_FILE)
     wait_until(lambda: os.path.exists(PROJECT_FILE), what="the project file to be saved")
     project = load_project()
     frog = project_picture(project, "frog-c.jpg")
@@ -1028,6 +1027,35 @@ def save_project():
     expect("Green frog" in app.window.get_name() or
            find_all(app.window, name=re.compile("test-project")),
            "Project name not shown in the title")
+
+
+def save_project_as(app, path):
+    key(app, "ctrl+shift+s", app.window)
+    chooser = wait_window(app, "Select Destination")
+    name = find(chooser, pred=lambda a: a.get_role_name() in ("text", "entry") and
+                "Untitled Project" in (text_of(a) or ""))
+    set_text(app, name, path)
+    key(app, "Return")
+    wait_window_gone(app, "Select Destination")
+
+
+@step
+def replace_project():
+    """Saving without the extension asks before replacing another project"""
+    app = ctx.app
+    mtime = os.stat(PROJECT_FILE).st_mtime_ns
+    # The extension is added after the file chooser has been closed
+    save_project_as(app, PROJECT_FILE[:-len(".frogr")])
+    alert = wait_alert(app, re.compile("already exists"))
+    activate(button(alert, "Cancel"))
+    wait_until(lambda: not alert_shown(app, "already exists"), what="the question to go away")
+    pump(1)
+    expect(os.stat(PROJECT_FILE).st_mtime_ns == mtime, "The project was replaced anyway")
+    save_project_as(app, PROJECT_FILE[:-len(".frogr")])
+    alert = wait_alert(app, re.compile("already exists"))
+    activate(button(alert, "Replace"))
+    wait_until(lambda: os.stat(PROJECT_FILE).st_mtime_ns != mtime, what="the project to be replaced")
+    expect(not os.path.exists(PROJECT_FILE[:-len(".frogr")]), "A file without extension was saved")
 
 
 @step
