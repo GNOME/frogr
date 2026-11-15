@@ -21,13 +21,15 @@
 #ifndef FROGR_DETAILS_DIALOG_H
 #define FROGR_DETAILS_DIALOG_H
 
+#include "frogr-dialog.h"
+
 #include <gtk/gtk.h>
 
 G_BEGIN_DECLS
 
 #define FROGR_TYPE_DETAILS_DIALOG (frogr_details_dialog_get_type())
 
-G_DECLARE_FINAL_TYPE (FrogrDetailsDialog, frogr_details_dialog, FROGR, DETAILS_DIALOG, GtkDialog)
+G_DECLARE_FINAL_TYPE (FrogrDetailsDialog, frogr_details_dialog, FROGR, DETAILS_DIALOG, FrogrDialog)
 
 void frogr_details_dialog_show (GtkWindow *parent,
                                 const GSList *pictures,

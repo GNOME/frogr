@@ -33,7 +33,7 @@
 
 
 struct _FrogrAddToGroupDialog {
-  GtkDialog parent;
+  FrogrDialog parent;
 
   GtkWidget *treeview;
   GtkTreeModel *treemodel;
@@ -46,7 +46,7 @@ struct _FrogrAddToGroupDialog {
   GSList *groups;
 };
 
-G_DEFINE_TYPE (FrogrAddToGroupDialog, frogr_add_to_group_dialog, GTK_TYPE_DIALOG)
+G_DEFINE_TYPE (FrogrAddToGroupDialog, frogr_add_to_group_dialog, FROGR_TYPE_DIALOG)
 
 
 /* Properties */
@@ -98,7 +98,7 @@ static GSList *_get_selected_groups (FrogrAddToGroupDialog *self);
 
 static void _update_pictures (FrogrAddToGroupDialog *self);
 
-static void _dialog_response_cb (GtkDialog *dialog, gint response, gpointer data);
+static void _dialog_response_cb (FrogrDialog *dialog, gint response, gpointer data);
 
 /* Private API */
 
@@ -396,9 +396,9 @@ _update_pictures (FrogrAddToGroupDialog *self)
 }
 
 static void
-_dialog_response_cb (GtkDialog *dialog, gint response, gpointer data)
+_dialog_response_cb (FrogrDialog *dialog, gint response, gpointer data)
 {
-  if (response == GTK_RESPONSE_ACCEPT)
+  if (response == FROGR_RESPONSE_ACCEPT)
     {
       FrogrAddToGroupDialog *self = NULL;
 
@@ -518,15 +518,10 @@ frogr_add_to_group_dialog_init (FrogrAddToGroupDialog *self)
   self->groups = NULL;
 
   /* Create widgets */
-  gtk_dialog_add_buttons (GTK_DIALOG (self),
-                          _("_Cancel"),
-                          GTK_RESPONSE_CANCEL,
-                          _("_Add"),
-                          GTK_RESPONSE_ACCEPT,
-                          NULL);
-  gtk_container_set_border_width (GTK_CONTAINER (self), 6);
+  frogr_dialog_add_button (FROGR_DIALOG (self), _("_Cancel"), FROGR_RESPONSE_CANCEL);
+  frogr_dialog_add_button (FROGR_DIALOG (self), _("_Add"), FROGR_RESPONSE_ACCEPT);
 
-  vbox = gtk_dialog_get_content_area (GTK_DIALOG (self));
+  vbox = frogr_dialog_get_content_area (FROGR_DIALOG (self));
 
   widget = gtk_scrolled_window_new (NULL, NULL);
   gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (widget),
@@ -556,7 +551,7 @@ frogr_add_to_group_dialog_init (FrogrAddToGroupDialog *self)
   g_signal_connect (G_OBJECT (self), "response",
                     G_CALLBACK (_dialog_response_cb), NULL);
 
-  gtk_dialog_set_default_response (GTK_DIALOG (self), GTK_RESPONSE_ACCEPT);
+  frogr_dialog_set_default_response (FROGR_DIALOG (self), FROGR_RESPONSE_ACCEPT);
 
   gtk_window_set_default_size (GTK_WINDOW (self),
                                MINIMUM_WINDOW_WIDTH,

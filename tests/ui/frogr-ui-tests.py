@@ -585,6 +585,10 @@ def choose_menu_item(app, *path):
         activate(menu_item(app, label))
     activate(menu_item(app, path[-1]))
     pump(0.3)
+    # Menus stay open after toggling check and radio items
+    if menu_item(app, path[-1], timeout=0):
+        key(app, "Escape")
+        wait_until(lambda: not menu_item(app, path[-1], timeout=0), what="the menu to close")
 
 
 # Main view --------------------------------------------------------------

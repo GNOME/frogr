@@ -21,13 +21,15 @@
 #ifndef FROGR_ADD_TAGS_DIALOG_H
 #define FROGR_ADD_TAGS_DIALOG_H
 
+#include "frogr-dialog.h"
+
 #include <gtk/gtk.h>
 
 G_BEGIN_DECLS
 
 #define FROGR_TYPE_ADD_TAGS_DIALOG (frogr_add_tags_dialog_get_type())
 
-G_DECLARE_FINAL_TYPE (FrogrAddTagsDialog, frogr_add_tags_dialog, FROGR, ADD_TAGS_DIALOG, GtkDialog)
+G_DECLARE_FINAL_TYPE (FrogrAddTagsDialog, frogr_add_tags_dialog, FROGR, ADD_TAGS_DIALOG, FrogrDialog)
 
 void frogr_add_tags_dialog_show (GtkWindow *parent, const GSList *pictures, const GSList *tags);
 

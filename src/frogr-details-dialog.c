@@ -44,7 +44,7 @@
 
 
 struct _FrogrDetailsDialog {
-  GtkDialog parent;
+  FrogrDialog parent;
 
   GtkWidget *title_entry;
   GtkWidget *desc_tview;
@@ -76,7 +76,7 @@ struct _FrogrDetailsDialog {
   gchar *reference_description;
 };
 
-G_DEFINE_TYPE (FrogrDetailsDialog, frogr_details_dialog, GTK_TYPE_DIALOG)
+G_DEFINE_TYPE (FrogrDetailsDialog, frogr_details_dialog, FROGR_TYPE_DIALOG)
 
 /* Properties */
 enum  {
@@ -126,7 +126,7 @@ static void _on_picture_button_clicked (GtkButton *button, gpointer data);
 
 static void _on_toggle_button_toggled (GtkToggleButton *tbutton, gpointer data);
 
-static void _dialog_response_cb (GtkDialog *dialog, gint response, gpointer data);
+static void _dialog_response_cb (FrogrDialog *dialog, gint response, gpointer data);
 
 
 /* Private API */
@@ -434,7 +434,7 @@ _create_widgets (FrogrDetailsDialog *self)
 
   gtk_box_pack_start (GTK_BOX (hbox), vbox, FALSE, FALSE, 0);
 
-  main_vbox = gtk_dialog_get_content_area (GTK_DIALOG (self));
+  main_vbox = frogr_dialog_get_content_area (FROGR_DIALOG (self));
   gtk_box_pack_start (GTK_BOX (main_vbox), hbox, TRUE, TRUE, 0);
 
   /* Connect signals */
@@ -1086,18 +1086,18 @@ _on_picture_button_clicked (GtkButton *button, gpointer data)
 }
 
 static void
-_dialog_response_cb (GtkDialog *dialog, gint response, gpointer data)
+_dialog_response_cb (FrogrDialog *dialog, gint response, gpointer data)
 {
   FrogrDetailsDialog *self = FROGR_DETAILS_DIALOG (dialog);
 
   /* Try to save data if response is OK */
-  if (response == GTK_RESPONSE_ACCEPT && _save_data (self) == FALSE)
+  if (response == FROGR_RESPONSE_ACCEPT && _save_data (self) == FALSE)
     return;
 
   gtk_widget_destroy (GTK_WIDGET (self));
 
   /* Ensure pictures are reordered on OK */
-  if (response == GTK_RESPONSE_ACCEPT)
+  if (response == FROGR_RESPONSE_ACCEPT)
     frogr_controller_reorder_pictures (frogr_controller_get_instance ());
 }
 
@@ -1198,16 +1198,13 @@ frogr_details_dialog_init (FrogrDetailsDialog *self)
 
   _create_widgets (self);
 
-  gtk_dialog_add_buttons (GTK_DIALOG (self),
-                          _("_Cancel"), GTK_RESPONSE_CANCEL,
-                          _("_Edit"), GTK_RESPONSE_ACCEPT,
-                          NULL);
-  gtk_container_set_border_width (GTK_CONTAINER (self), 6);
+  frogr_dialog_add_button (FROGR_DIALOG (self), _("_Cancel"), FROGR_RESPONSE_CANCEL);
+  frogr_dialog_add_button (FROGR_DIALOG (self), _("_Edit"), FROGR_RESPONSE_ACCEPT);
 
   g_signal_connect (G_OBJECT (self), "response",
                     G_CALLBACK (_dialog_response_cb), NULL);
 
-  gtk_dialog_set_default_response (GTK_DIALOG (self), GTK_RESPONSE_ACCEPT);
+  frogr_dialog_set_default_response (FROGR_DIALOG (self), FROGR_RESPONSE_ACCEPT);
 }
 
 

@@ -33,13 +33,13 @@
 
 
 struct _FrogrAddTagsDialog {
-  GtkDialog parent;
+  FrogrDialog parent;
 
   GtkWidget *entry;
   GSList *pictures;
 };
 
-G_DEFINE_TYPE (FrogrAddTagsDialog, frogr_add_tags_dialog, GTK_TYPE_DIALOG)
+G_DEFINE_TYPE (FrogrAddTagsDialog, frogr_add_tags_dialog, FROGR_TYPE_DIALOG)
 
 
 /* Properties */
@@ -53,7 +53,7 @@ enum  {
 
 static void _set_pictures (FrogrAddTagsDialog *self, const GSList *pictures);
 
-static void _dialog_response_cb (GtkDialog *dialog, gint response, gpointer data);
+static void _dialog_response_cb (FrogrDialog *dialog, gint response, gpointer data);
 
 /* Private API */
 
@@ -65,9 +65,9 @@ _set_pictures (FrogrAddTagsDialog *self, const GSList *pictures)
 }
 
 static void
-_dialog_response_cb (GtkDialog *dialog, gint response, gpointer data)
+_dialog_response_cb (FrogrDialog *dialog, gint response, gpointer data)
 {
-  if (response == GTK_RESPONSE_ACCEPT)
+  if (response == FROGR_RESPONSE_ACCEPT)
     {
       FrogrAddTagsDialog *self = NULL;
       g_autofree gchar *tags = NULL;
@@ -183,15 +183,10 @@ frogr_add_tags_dialog_init (FrogrAddTagsDialog *self)
   GtkWidget *label = NULL;
 
   /* Create widgets */
-  gtk_dialog_add_buttons (GTK_DIALOG (self),
-                          _("_Cancel"),
-                          GTK_RESPONSE_CANCEL,
-                          _("_Add"),
-                          GTK_RESPONSE_ACCEPT,
-                          NULL);
-  gtk_container_set_border_width (GTK_CONTAINER (self), 6);
+  frogr_dialog_add_button (FROGR_DIALOG (self), _("_Cancel"), FROGR_RESPONSE_CANCEL);
+  frogr_dialog_add_button (FROGR_DIALOG (self), _("_Add"), FROGR_RESPONSE_ACCEPT);
 
-  content_area = gtk_dialog_get_content_area (GTK_DIALOG (self));
+  content_area = frogr_dialog_get_content_area (FROGR_DIALOG (self));
   vbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
   gtk_widget_set_margin_bottom (vbox, 6);
   gtk_widget_show (vbox);
@@ -212,7 +207,7 @@ frogr_add_tags_dialog_init (FrogrAddTagsDialog *self)
   g_signal_connect (G_OBJECT (self), "response",
                     G_CALLBACK (_dialog_response_cb), NULL);
 
-  gtk_dialog_set_default_response (GTK_DIALOG (self), GTK_RESPONSE_ACCEPT);
+  frogr_dialog_set_default_response (FROGR_DIALOG (self), FROGR_RESPONSE_ACCEPT);
 }
 
 /* Public API */

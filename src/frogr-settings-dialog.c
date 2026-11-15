@@ -31,7 +31,7 @@
 
 
 struct _FrogrSettingsDialog {
-  GtkDialog parent;
+  FrogrDialog parent;
 
   FrogrController *controller;
   FrogrConfig *config;
@@ -88,7 +88,7 @@ struct _FrogrSettingsDialog {
   gchar *proxy_password;
 };
 
-G_DEFINE_TYPE (FrogrSettingsDialog, frogr_settings_dialog, GTK_TYPE_DIALOG)
+G_DEFINE_TYPE (FrogrSettingsDialog, frogr_settings_dialog, FROGR_TYPE_DIALOG)
 
 
 static FrogrSettingsDialog *_instance = NULL;
@@ -131,9 +131,7 @@ static void _proxy_port_inserted_cb (GtkEditable *editable, gchar *new_text,
                                      gint new_text_length, gint *position,
                                      gpointer data);
 
-static gboolean _on_dialog_delete_event (GtkWidget *widget, GdkEvent *event, gpointer self);
-
-static void _dialog_response_cb (GtkDialog *dialog, gint response, gpointer data);
+static void _dialog_response_cb (FrogrDialog *dialog, gint response, gpointer data);
 
 
 /* Private API */
@@ -826,21 +824,11 @@ _proxy_port_inserted_cb (GtkEditable *editable, gchar *new_text,
     }
 }
 
-static gboolean
-_on_dialog_delete_event (GtkWidget *widget, GdkEvent *event, gpointer data)
-{
-  FrogrSettingsDialog *self = FROGR_SETTINGS_DIALOG (widget);
-
-  /* Just hide the dialog and do nothing else */
-  gtk_widget_hide (GTK_WIDGET (self));
-  return TRUE;
-}
-
-static void _dialog_response_cb (GtkDialog *dialog, gint response, gpointer data)
+static void _dialog_response_cb (FrogrDialog *dialog, gint response, gpointer data)
 {
   FrogrSettingsDialog *self = FROGR_SETTINGS_DIALOG (dialog);
 
-  if (response == GTK_RESPONSE_CLOSE)
+  if (response == FROGR_RESPONSE_CLOSE)
     {
       /* Try to save data if response is OK */
       if (!_save_data (self))
@@ -962,15 +950,10 @@ frogr_settings_dialog_init (FrogrSettingsDialog *self)
   self->proxy_password = NULL;
 
   /* Create widgets */
-  gtk_dialog_add_buttons (GTK_DIALOG (self),
-                          _("_Cancel"),
-                          GTK_RESPONSE_CANCEL,
-                          _("_Close"),
-                          GTK_RESPONSE_CLOSE,
-                          NULL);
-  gtk_container_set_border_width (GTK_CONTAINER (self), 6);
+  frogr_dialog_add_button (FROGR_DIALOG (self), _("_Cancel"), FROGR_RESPONSE_CANCEL);
+  frogr_dialog_add_button (FROGR_DIALOG (self), _("_Close"), FROGR_RESPONSE_CLOSE);
 
-  vbox = gtk_dialog_get_content_area (GTK_DIALOG (self));
+  vbox = frogr_dialog_get_content_area (FROGR_DIALOG (self));
 
   notebook = GTK_NOTEBOOK (gtk_notebook_new ());
   gtk_box_pack_start (GTK_BOX (vbox), GTK_WIDGET (notebook), TRUE, TRUE, 0);
@@ -985,11 +968,7 @@ frogr_settings_dialog_init (FrogrSettingsDialog *self)
                     G_CALLBACK (_dialog_response_cb),
                     NULL);
 
-  g_signal_connect (G_OBJECT (self), "delete-event",
-                    G_CALLBACK (_on_dialog_delete_event),
-                    NULL);
-
-  gtk_dialog_set_default_response (GTK_DIALOG (self), GTK_RESPONSE_CLOSE);
+  frogr_dialog_set_default_response (FROGR_DIALOG (self), FROGR_RESPONSE_CLOSE);
 }
 
 

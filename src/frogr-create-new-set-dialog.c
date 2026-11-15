@@ -31,7 +31,7 @@
 
 
 struct _FrogrCreateNewSetDialog {
-  GtkDialog parent;
+  FrogrDialog parent;
 
   GtkWidget *title_entry;
   GtkWidget *description_tv;
@@ -43,7 +43,7 @@ struct _FrogrCreateNewSetDialog {
   gboolean copy_to_pictures;
 };
 
-G_DEFINE_TYPE (FrogrCreateNewSetDialog, frogr_create_new_set_dialog, GTK_TYPE_DIALOG)
+G_DEFINE_TYPE (FrogrCreateNewSetDialog, frogr_create_new_set_dialog, FROGR_TYPE_DIALOG)
 
 
 /* Properties */
@@ -70,7 +70,7 @@ static void _update_model (FrogrCreateNewSetDialog *self,
                            const gchar *title,
                            const gchar *description);
 
-static void _dialog_response_cb (GtkDialog *dialog, gint response, gpointer data);
+static void _dialog_response_cb (FrogrDialog *dialog, gint response, gpointer data);
 
 /* Private API */
 
@@ -181,13 +181,13 @@ _update_model (FrogrCreateNewSetDialog *self,
 }
 
 static void
-_dialog_response_cb (GtkDialog *dialog, gint response, gpointer data)
+_dialog_response_cb (FrogrDialog *dialog, gint response, gpointer data)
 {
   FrogrCreateNewSetDialog *self = NULL;
 
   /* Try to save data if response is OK */
   self = FROGR_CREATE_NEW_SET_DIALOG (dialog);
-  if (response == GTK_RESPONSE_ACCEPT && _save_data (self) == FALSE)
+  if (response == FROGR_RESPONSE_ACCEPT && _save_data (self) == FALSE)
     return;
 
   /* Destroy the dialog */
@@ -298,13 +298,8 @@ frogr_create_new_set_dialog_init (FrogrCreateNewSetDialog *self)
   self->photosets = NULL;
 
   /* Create widgets */
-  gtk_dialog_add_buttons (GTK_DIALOG (self),
-                          _("_Cancel"),
-                          GTK_RESPONSE_CANCEL,
-                          _("_Add"),
-                          GTK_RESPONSE_ACCEPT,
-                          NULL);
-  gtk_container_set_border_width (GTK_CONTAINER (self), 6);
+  frogr_dialog_add_button (FROGR_DIALOG (self), _("_Cancel"), FROGR_RESPONSE_CANCEL);
+  frogr_dialog_add_button (FROGR_DIALOG (self), _("_Add"), FROGR_RESPONSE_ACCEPT);
 
   vbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
   gtk_widget_set_margin_bottom (vbox, 12);
@@ -358,7 +353,7 @@ frogr_create_new_set_dialog_init (FrogrCreateNewSetDialog *self)
   gtk_widget_show (widget);
   self->copy_to_pictures_cb = widget;
 
-  content_area = gtk_dialog_get_content_area (GTK_DIALOG (self));
+  content_area = frogr_dialog_get_content_area (FROGR_DIALOG (self));
   gtk_container_add (GTK_CONTAINER (content_area), vbox);
   gtk_widget_show (content_area);
 
@@ -366,7 +361,7 @@ frogr_create_new_set_dialog_init (FrogrCreateNewSetDialog *self)
                     G_CALLBACK (_on_button_toggled),
                     self);
 
-  gtk_dialog_set_default_response (GTK_DIALOG (self), GTK_RESPONSE_ACCEPT);
+  frogr_dialog_set_default_response (FROGR_DIALOG (self), FROGR_RESPONSE_ACCEPT);
 
   self->copy_to_pictures = FALSE;
 }

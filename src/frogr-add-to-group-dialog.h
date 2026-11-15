@@ -21,13 +21,15 @@
 #ifndef FROGR_ADD_TO_GROUP_DIALOG_H
 #define FROGR_ADD_TO_GROUP_DIALOG_H
 
+#include "frogr-dialog.h"
+
 #include <gtk/gtk.h>
 
 G_BEGIN_DECLS
 
 #define FROGR_TYPE_ADD_TO_GROUP_DIALOG (frogr_add_to_group_dialog_get_type())
 
-G_DECLARE_FINAL_TYPE (FrogrAddToGroupDialog, frogr_add_to_group_dialog, FROGR, ADD_TO_GROUP_DIALOG, GtkDialog)
+G_DECLARE_FINAL_TYPE (FrogrAddToGroupDialog, frogr_add_to_group_dialog, FROGR, ADD_TO_GROUP_DIALOG, FrogrDialog)
 
 void frogr_add_to_group_dialog_show (GtkWindow *parent,
                                      const GSList *pictures,

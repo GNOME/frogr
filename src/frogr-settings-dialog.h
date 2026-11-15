@@ -21,13 +21,15 @@
 #ifndef FROGR_SETTINGS_DIALOG_H
 #define FROGR_SETTINGS_DIALOG_H
 
+#include "frogr-dialog.h"
+
 #include <gtk/gtk.h>
 
 G_BEGIN_DECLS
 
 #define FROGR_TYPE_SETTINGS_DIALOG (frogr_settings_dialog_get_type())
 
-G_DECLARE_FINAL_TYPE (FrogrSettingsDialog, frogr_settings_dialog, FROGR, SETTINGS_DIALOG, GtkDialog)
+G_DECLARE_FINAL_TYPE (FrogrSettingsDialog, frogr_settings_dialog, FROGR, SETTINGS_DIALOG, FrogrDialog)
 
 void frogr_settings_dialog_show (GtkWindow *parent);
 

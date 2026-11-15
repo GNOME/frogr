@@ -26,6 +26,7 @@
 #include "frogr-account.h"
 #include "frogr-config.h"
 #include "frogr-controller.h"
+#include "frogr-dialog.h"
 #include "frogr-dialogs.h"
 #include "frogr-global-defs.h"
 #include "frogr-model.h"
@@ -113,6 +114,7 @@ struct _FrogrMainView {
   GtkWidget *status_bar;
 
   GtkWidget *progress_dialog;
+  GtkWidget *progress_label;
   GtkWidget *progress_bar;
   gboolean progress_is_showing;
   gchar* state_description;
@@ -205,12 +207,9 @@ static void _load_pictures (FrogrMainView *self, GSList *fileuris);
 static void _upload_pictures (FrogrMainView *self);
 static void _reorder_pictures (FrogrMainView *self, SortingCriteria criteria, gboolean reversed);
 
-static void _progress_dialog_response (GtkDialog *dialog,
+static void _progress_dialog_response (FrogrDialog *dialog,
                                        gint response_id,
                                        gpointer data);
-static gboolean _progress_dialog_delete_event (GtkWidget *widget,
-                                               GdkEvent *event,
-                                               gpointer data);
 
 static void _controller_state_changed (FrogrController *controller,
                                        FrogrControllerState state,
@@ -385,24 +384,22 @@ _initialize_ui (FrogrMainView *self)
                                        _get_tooltip_for_picture, self);
 
   /* Create and hide progress bar dialog for uploading pictures */
-  progress_dialog = gtk_message_dialog_new (GTK_WINDOW (self),
-                                            GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
-                                            GTK_MESSAGE_OTHER,
-                                            GTK_BUTTONS_CANCEL,
-                                            NULL);
-  gtk_dialog_set_response_sensitive (GTK_DIALOG (progress_dialog),
-                                     GTK_RESPONSE_CANCEL, TRUE);
-  gtk_container_set_border_width (GTK_CONTAINER (progress_dialog), 6);
+  progress_dialog = frogr_dialog_new (GTK_WINDOW (self), NULL);
+  frogr_dialog_add_button (FROGR_DIALOG (progress_dialog), _("_Cancel"), FROGR_RESPONSE_CANCEL);
   gtk_window_set_default_size (GTK_WINDOW (progress_dialog), 250, -1);
+  gtk_window_set_resizable (GTK_WINDOW (progress_dialog), FALSE);
+
+  progress_vbox = frogr_dialog_get_content_area (FROGR_DIALOG (progress_dialog));
+
+  self->progress_label = gtk_label_new (NULL);
+  gtk_label_set_use_markup (GTK_LABEL (self->progress_label), TRUE);
+  gtk_label_set_line_wrap (GTK_LABEL (self->progress_label), TRUE);
+  frogr_box_append (GTK_BOX (progress_vbox), self->progress_label);
 
   progress_bar = gtk_progress_bar_new ();
   gtk_progress_bar_set_show_text (GTK_PROGRESS_BAR (progress_bar), TRUE);
+  frogr_box_append (GTK_BOX (progress_vbox), progress_bar);
 
-  progress_vbox = gtk_message_dialog_get_message_area (GTK_MESSAGE_DIALOG (progress_dialog));
-  gtk_container_add (GTK_CONTAINER (progress_vbox), progress_bar);
-  gtk_widget_show (GTK_WIDGET (progress_bar));
-
-  gtk_widget_hide (progress_dialog);
   self->progress_dialog = progress_dialog;
   self->progress_bar = progress_bar;
   self->progress_is_showing = FALSE;
@@ -428,11 +425,6 @@ _initialize_ui (FrogrMainView *self)
 
   g_signal_connect (G_OBJECT (self->progress_dialog), "response",
                     G_CALLBACK(_progress_dialog_response),
-                    self);
-
-  g_signal_connect (G_OBJECT (self->progress_dialog),
-                    "delete-event",
-                    G_CALLBACK(_progress_dialog_delete_event),
                     self);
 
 
@@ -1334,25 +1326,13 @@ _reorder_pictures (FrogrMainView *self, SortingCriteria criteria, gboolean rever
 }
 
 static void
-_progress_dialog_response (GtkDialog *dialog,
+_progress_dialog_response (FrogrDialog *dialog,
                            gint response_id,
                            gpointer data)
 {
   FrogrMainView *self = FROGR_MAIN_VIEW (data);
   frogr_controller_cancel_ongoing_requests (self->controller);
   gtk_widget_hide (self->progress_dialog);
-}
-
-static gboolean
-_progress_dialog_delete_event (GtkWidget *widget,
-                               GdkEvent *event,
-                               gpointer data)
-{
-  FrogrMainView *self = FROGR_MAIN_VIEW (data);
-  frogr_controller_cancel_ongoing_requests (self->controller);
-  gtk_widget_hide (self->progress_dialog);
-
-  return TRUE;
 }
 
 static void
@@ -1795,8 +1775,7 @@ frogr_main_view_show_progress (FrogrMainView *self, const gchar *title, const gc
   self->progress_is_showing = TRUE;
 
   gtk_window_set_title (GTK_WINDOW (self->progress_dialog), title);
-  gtk_message_dialog_set_markup (GTK_MESSAGE_DIALOG (self->progress_dialog),
-                                 text ? text : "");
+  gtk_label_set_markup (GTK_LABEL (self->progress_label), text ? text : "");
 
   /* Reset values */
   gtk_progress_bar_set_text (GTK_PROGRESS_BAR (self->progress_bar), "");
@@ -1811,7 +1790,7 @@ void
 frogr_main_view_set_progress_description (FrogrMainView *self, const gchar *text)
 {
   g_return_if_fail(FROGR_IS_MAIN_VIEW (self));
-  gtk_message_dialog_set_markup (GTK_MESSAGE_DIALOG (self->progress_dialog), text);
+  gtk_label_set_markup (GTK_LABEL (self->progress_label), text ? text : "");
 }
 
 void

@@ -40,6 +40,35 @@ G_BEGIN_DECLS
 #define FrogrBinClass GtkBinClass
 #define FROGR_TYPE_BIN GTK_TYPE_BIN
 
+/* Called when the user asks to close a window: return TRUE to keep it */
+typedef gboolean (*FrogrCloseRequestFunc) (GtkWindow *window, gpointer data);
+
+/* Called when a keyboard shortcut is pressed */
+typedef void (*FrogrShortcutFunc) (GtkWidget *widget, gpointer data);
+
+/* Containers: children added through these are always visible, like
+   in GTK 4, so there is no need to show them explicitly with GTK 3 */
+void frogr_box_append (GtkBox *box, GtkWidget *child);
+
+void frogr_window_set_child (GtkWindow *window, GtkWidget *child);
+
+/* Widgets */
+void frogr_widget_add_css_class (GtkWidget *widget, const gchar *css_class);
+
+void frogr_widget_class_set_dialog_role (GtkWidgetClass *widget_class);
+
+/* Windows */
+GtkWidget *frogr_header_bar_new_for_window (GtkWindow *window, gboolean show_window_buttons);
+
+void frogr_window_set_default_widget (GtkWindow *window, GtkWidget *widget);
+
+/* Hints for the window manager about a window being a dialog */
+void frogr_window_set_dialog_hints (GtkWindow *window);
+
+void frogr_window_connect_close_request (GtkWindow *window, FrogrCloseRequestFunc func, gpointer data);
+
+void frogr_window_add_shortcut (GtkWindow *window, guint keyval, FrogrShortcutFunc func, gpointer data);
+
 G_END_DECLS
 
 #endif /* FROGR_GTK_COMPAT_H */

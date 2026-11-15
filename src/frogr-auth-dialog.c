@@ -21,14 +21,13 @@
 #include "frogr-auth-dialog.h"
 
 #include "frogr-controller.h"
+#include "frogr-dialog.h"
 #include "frogr-dialogs.h"
 #include "frogr-global-defs.h"
 #include "frogr-util.h"
 
 #include <config.h>
 #include <glib/gi18n.h>
-
-#define AUTH_DIALOG_FLAGS (GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT | GTK_DIALOG_USE_HEADER_BAR)
 
 
 /* Prototypes */
@@ -39,7 +38,7 @@ static void _ask_for_authorization_cb (gpointer data);
 
 static void _ask_for_auth_confirmation (GtkWindow *parent);
 
-static void _ask_for_auth_confirmation_response_cb (GtkDialog *dialog, gint response, gpointer data);
+static void _ask_for_auth_confirmation_response_cb (FrogrDialog *dialog, gint response, gpointer data);
 
 /* Private API */
 
@@ -131,18 +130,12 @@ _ask_for_auth_confirmation (GtkWindow *parent)
   g_autofree gchar *title = NULL;
 
   title = g_strdup_printf (_("Authorize %s"), APP_SHORTNAME);
-  dialog = gtk_dialog_new_with_buttons (title,
-                                        parent,
-                                        AUTH_DIALOG_FLAGS,
-                                        _("_Cancel"),
-                                        GTK_RESPONSE_CANCEL,
-                                        _("_Close"),
-                                        GTK_RESPONSE_CLOSE,
-                                        NULL);
-  gtk_container_set_border_width (GTK_CONTAINER (dialog), 6);
+  dialog = frogr_dialog_new (parent, title);
+  frogr_dialog_add_button (FROGR_DIALOG (dialog), _("_Cancel"), FROGR_RESPONSE_CANCEL);
+  frogr_dialog_add_button (FROGR_DIALOG (dialog), _("_Close"), FROGR_RESPONSE_CLOSE);
 
   /* Fill action area */
-  content_area = gtk_dialog_get_content_area (GTK_DIALOG (dialog));
+  content_area = frogr_dialog_get_content_area (FROGR_DIALOG (dialog));
   vbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
   gtk_widget_set_margin_bottom (vbox, 6);
   gtk_widget_show (vbox);
@@ -164,14 +157,14 @@ _ask_for_auth_confirmation (GtkWindow *parent)
   g_signal_connect (G_OBJECT (dialog), "response",
                     G_CALLBACK (_ask_for_auth_confirmation_response_cb), NULL);
 
-  gtk_dialog_set_default_response (GTK_DIALOG (dialog), GTK_RESPONSE_CLOSE);
+  frogr_dialog_set_default_response (FROGR_DIALOG (dialog), FROGR_RESPONSE_CLOSE);
 
   gtk_window_set_default_size (GTK_WINDOW (dialog), 200, -1);
   gtk_widget_show (dialog);
 }
 
 static const gchar*
-_get_entry_code_for_dialog (GtkDialog *dialog, const gchar *entry_key)
+_get_entry_code_for_dialog (FrogrDialog *dialog, const gchar *entry_key)
 {
   GtkWidget *entry = g_object_get_data (G_OBJECT (dialog), entry_key);
   if (entry == NULL)
@@ -181,11 +174,11 @@ _get_entry_code_for_dialog (GtkDialog *dialog, const gchar *entry_key)
 }
 
 static void
-_ask_for_auth_confirmation_response_cb (GtkDialog *dialog, gint response, gpointer data)
+_ask_for_auth_confirmation_response_cb (FrogrDialog *dialog, gint response, gpointer data)
 {
   gboolean valid = FALSE;
 
-  if (response == GTK_RESPONSE_CLOSE)
+  if (response == FROGR_RESPONSE_CLOSE)
     {
       const gchar *vercode_part1 = NULL;
       const gchar *vercode_part2 = NULL;
@@ -208,7 +201,7 @@ _ask_for_auth_confirmation_response_cb (GtkDialog *dialog, gint response, gpoint
         frogr_util_show_error_dialog (GTK_WINDOW (dialog), _("Invalid verification code"));
     }
 
-  if (response == GTK_RESPONSE_CANCEL || valid)
+  if (response != FROGR_RESPONSE_CLOSE || valid)
     gtk_widget_destroy (GTK_WIDGET (dialog));
 }
 
