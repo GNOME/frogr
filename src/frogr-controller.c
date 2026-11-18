@@ -32,6 +32,7 @@
 #include "frogr-dialogs.h"
 #include "frogr-file-loader.h"
 #include "frogr-global-defs.h"
+#include "frogr-gtk-compat.h"
 #include "frogr-main-view.h"
 #include "frogr-settings-dialog.h"
 #include "frogr-util.h"
@@ -378,7 +379,6 @@ _g_application_activate_cb (GApplication *app, gpointer data)
   DEBUG ("%s", "Application activated!\n");
 
   /* Show the UI */
-  gtk_widget_show (GTK_WIDGET(self->mainview));
   gtk_window_present (GTK_WINDOW (self->mainview));
 }
 
@@ -437,7 +437,6 @@ _g_application_open_files_cb (GApplication *app, GFile **files, gint n_files, gc
     }
 
   /* Show the UI */
-  gtk_widget_show (GTK_WIDGET(self->mainview));
   gtk_window_present (GTK_WINDOW (self->mainview));
 }
 
@@ -453,7 +452,7 @@ _g_application_shutdown_cb (GApplication *app, gpointer data)
       while (g_main_context_pending (NULL))
         g_main_context_iteration (NULL, FALSE);
 
-      gtk_widget_destroy (GTK_WIDGET (self->mainview));
+      frogr_window_destroy (GTK_WINDOW (self->mainview));
       self->app_running = FALSE;
 
       frogr_config_save_all (self->config);

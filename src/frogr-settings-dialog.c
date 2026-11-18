@@ -23,6 +23,7 @@
 #include "frogr-config.h"
 #include "frogr-controller.h"
 #include "frogr-global-defs.h"
+#include "frogr-gtk-compat.h"
 #include "frogr-util.h"
 
 #include <config.h>
@@ -108,7 +109,7 @@ static const gchar *license_descriptions[] = {
 /* Prototypes */
 
 static void _add_toggleable_item (FrogrSettingsDialog *self, GtkBox *box,
-                                  GtkRadioButton *radio_member, gboolean force_radio,
+                                  GtkWidget *radio_member, gboolean force_radio,
                                   const gchar *mnemonic, GtkWidget **out_ref);
 
 static void _add_general_page (FrogrSettingsDialog *self, GtkNotebook *notebook);
@@ -123,7 +124,7 @@ static gboolean _save_data (FrogrSettingsDialog *self);
 
 static void _update_ui (FrogrSettingsDialog *self);
 
-static void _on_button_toggled (GtkToggleButton *button, gpointer data);
+static void _on_button_toggled (GtkWidget *button, gpointer data);
 
 static void _on_combo_changed (GtkComboBox *combo_box, gpointer data);
 
@@ -137,15 +138,24 @@ static void _dialog_response_cb (FrogrDialog *dialog, gint response, gpointer da
 /* Private API */
 
 static void
+_set_page_margins (GtkWidget *page)
+{
+  gtk_widget_set_margin_start (page, 12);
+  gtk_widget_set_margin_end (page, 12);
+  gtk_widget_set_margin_top (page, 12);
+  gtk_widget_set_margin_bottom (page, 12);
+}
+
+static void
 _add_toggleable_item (FrogrSettingsDialog *self, GtkBox *box,
-                      GtkRadioButton *radio_member, gboolean force_radio,
+                      GtkWidget *radio_member, gboolean force_radio,
                       const gchar *mnemonic, GtkWidget **out_ref)
 {
   GtkWidget *item = NULL;
 
   /* If it has a group associated, it's a radio button */
   if (radio_member || force_radio)
-    item = gtk_radio_button_new_with_mnemonic_from_widget (radio_member, mnemonic);
+    item = frogr_radio_button_new_with_mnemonic (radio_member, mnemonic);
   else
     item = gtk_check_button_new_with_mnemonic (mnemonic);
 
@@ -153,8 +163,7 @@ _add_toggleable_item (FrogrSettingsDialog *self, GtkBox *box,
                     G_CALLBACK (_on_button_toggled),
                     self);
 
-  gtk_box_pack_start (box, item, FALSE, FALSE, 0);
-  gtk_widget_show (item);
+  frogr_box_append (box, item);
 
   *out_ref = item;
 }
@@ -173,13 +182,11 @@ _add_general_page (FrogrSettingsDialog *self, GtkNotebook *notebook)
   gint i;
 
   vbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 12);
-  gtk_widget_show (vbox);
 
   /* Default Visibility */
 
   gbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
-  gtk_box_pack_start (GTK_BOX (vbox), gbox, FALSE, FALSE, 0);
-  gtk_widget_show (gbox);
+  frogr_box_append (GTK_BOX (vbox), gbox);
 
   label = gtk_label_new (NULL);
   gtk_label_set_use_markup (GTK_LABEL (label), TRUE);
@@ -189,44 +196,38 @@ _add_general_page (FrogrSettingsDialog *self, GtkNotebook *notebook)
   g_free (markup);
 
   gtk_widget_set_halign (label, GTK_ALIGN_START);
-  gtk_box_pack_start (GTK_BOX (gbox), label, FALSE, FALSE, 0);
-  gtk_widget_show (label);
+  frogr_box_append (GTK_BOX (gbox), label);
 
   box1 = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
-  gtk_widget_show (box1);
 
   box2 = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-  gtk_widget_show (box2);
 
   _add_toggleable_item (self, GTK_BOX (box2), NULL,
                         TRUE, _("_Private"), &self->private_rb);
 
-  _add_toggleable_item (self, GTK_BOX (box2), GTK_RADIO_BUTTON (self->private_rb),
+  _add_toggleable_item (self, GTK_BOX (box2), self->private_rb,
                         FALSE, _("P_ublic"), &self->public_rb);
 
-  gtk_box_pack_start (GTK_BOX (box1), box2, FALSE, FALSE, 0);
+  frogr_box_append (GTK_BOX (box1), box2);
 
   box2 = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-  gtk_widget_show (box2);
 
   box3 = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-  gtk_widget_show (box3);
 
   _add_toggleable_item (self, GTK_BOX (box3), NULL, FALSE,
                         _("_Family"), &self->family_cb);
   _add_toggleable_item (self, GTK_BOX (box3), NULL, FALSE,
                         _("F_riends"), &self->friend_cb);
 
-  gtk_box_pack_start (GTK_BOX (box2), box3, FALSE, FALSE, 12);
-  gtk_box_pack_start (GTK_BOX (box1), box2, FALSE, FALSE, 0);
+  frogr_box_pack_start (GTK_BOX (box2), box3, FALSE, FALSE, 12);
+  frogr_box_append (GTK_BOX (box1), box2);
 
-  gtk_box_pack_start (GTK_BOX (gbox), box1, FALSE, FALSE, 0);
+  frogr_box_append (GTK_BOX (gbox), box1);
 
   /* Default Content type */
 
   gbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
-  gtk_box_pack_start (GTK_BOX (vbox), gbox, FALSE, FALSE, 0);
-  gtk_widget_show (gbox);
+  frogr_box_append (GTK_BOX (vbox), gbox);
 
   label = gtk_label_new (NULL);
   gtk_label_set_use_markup (GTK_LABEL (label), TRUE);
@@ -236,26 +237,23 @@ _add_general_page (FrogrSettingsDialog *self, GtkNotebook *notebook)
   g_free (markup);
 
   gtk_widget_set_halign (label, GTK_ALIGN_START);
-  gtk_box_pack_start (GTK_BOX (gbox), label, FALSE, FALSE, 0);
-  gtk_widget_show (label);
+  frogr_box_append (GTK_BOX (gbox), label);
 
   box1 = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
 
   _add_toggleable_item (self, GTK_BOX (box1), NULL, TRUE,
                         _("P_hoto"), &self->photo_content_rb);
-  _add_toggleable_item (self, GTK_BOX (box1), GTK_RADIO_BUTTON (self->photo_content_rb),
+  _add_toggleable_item (self, GTK_BOX (box1), self->photo_content_rb,
                         FALSE, _("Scree_nshot"), &self->sshot_content_rb);
-  _add_toggleable_item (self, GTK_BOX (box1), GTK_RADIO_BUTTON (self->photo_content_rb),
+  _add_toggleable_item (self, GTK_BOX (box1), self->photo_content_rb,
                         FALSE, _("Oth_er"), &self->other_content_rb);
 
-  gtk_box_pack_start (GTK_BOX (gbox), box1, FALSE, FALSE, 0);
-  gtk_widget_show (box1);
+  frogr_box_append (GTK_BOX (gbox), box1);
 
   /* Default Safety level */
 
   gbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
-  gtk_box_pack_start (GTK_BOX (vbox), gbox, FALSE, FALSE, 0);
-  gtk_widget_show (gbox);
+  frogr_box_append (GTK_BOX (vbox), gbox);
 
   label = gtk_label_new (NULL);
   gtk_label_set_use_markup (GTK_LABEL (label), TRUE);
@@ -265,26 +263,23 @@ _add_general_page (FrogrSettingsDialog *self, GtkNotebook *notebook)
   g_free (markup);
 
   gtk_widget_set_halign (label, GTK_ALIGN_START);
-  gtk_box_pack_start (GTK_BOX (gbox), label, FALSE, FALSE, 0);
-  gtk_widget_show (label);
+  frogr_box_append (GTK_BOX (gbox), label);
 
   box1 = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-  gtk_widget_show (box1);
 
   _add_toggleable_item (self, GTK_BOX (box1), NULL, TRUE,
                         _("S_afe"), &self->safe_rb);
-  _add_toggleable_item (self, GTK_BOX (box1), GTK_RADIO_BUTTON (self->safe_rb),
+  _add_toggleable_item (self, GTK_BOX (box1), self->safe_rb,
                         FALSE, _("_Moderate"), &self->moderate_rb);
-  _add_toggleable_item (self, GTK_BOX (box1), GTK_RADIO_BUTTON (self->safe_rb),
+  _add_toggleable_item (self, GTK_BOX (box1), self->safe_rb,
                         FALSE, _("Restr_icted"), &self->restricted_rb);
 
-  gtk_box_pack_start (GTK_BOX (gbox), box1, FALSE, FALSE, 0);
+  frogr_box_append (GTK_BOX (gbox), box1);
 
   /* License type */
 
   gbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
-  gtk_box_pack_start (GTK_BOX (vbox), gbox, FALSE, FALSE, 0);
-  gtk_widget_show (gbox);
+  frogr_box_append (GTK_BOX (vbox), gbox);
 
   label = gtk_label_new (NULL);
   gtk_label_set_use_markup (GTK_LABEL (label), TRUE);
@@ -294,15 +289,13 @@ _add_general_page (FrogrSettingsDialog *self, GtkNotebook *notebook)
   g_free (markup);
 
   gtk_widget_set_halign (label, GTK_ALIGN_START);
-  gtk_box_pack_start (GTK_BOX (gbox), label, FALSE, FALSE, 0);
-  gtk_widget_show (label);
+  frogr_box_append (GTK_BOX (gbox), label);
 
   combo = gtk_combo_box_text_new ();
   for (i = 0; license_descriptions[i]; i++)
     gtk_combo_box_text_insert (GTK_COMBO_BOX_TEXT (combo), i, NULL, _(license_descriptions[i]));
 
-  gtk_box_pack_start (GTK_BOX (gbox), combo, FALSE, FALSE, 0);
-  gtk_widget_show (combo);
+  frogr_box_append (GTK_BOX (gbox), combo);
   self->license_cb = combo;
 
   g_signal_connect (G_OBJECT (self->license_cb), "changed",
@@ -312,8 +305,7 @@ _add_general_page (FrogrSettingsDialog *self, GtkNotebook *notebook)
   /* Other defaults */
 
   gbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
-  gtk_box_pack_start (GTK_BOX (vbox), gbox, FALSE, FALSE, 0);
-  gtk_widget_show (gbox);
+  frogr_box_append (GTK_BOX (vbox), gbox);
 
   label = gtk_label_new (NULL);
   gtk_label_set_use_markup (GTK_LABEL (label), TRUE);
@@ -323,11 +315,9 @@ _add_general_page (FrogrSettingsDialog *self, GtkNotebook *notebook)
   g_free (markup);
 
   gtk_widget_set_halign (label, GTK_ALIGN_START);
-  gtk_box_pack_start (GTK_BOX (gbox), label, FALSE, FALSE, 0);
-  gtk_widget_show (label);
+  frogr_box_append (GTK_BOX (gbox), label);
 
   box1 = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
-  gtk_widget_show (box1);
 
   _add_toggleable_item (self, GTK_BOX (box1), NULL, FALSE,
                         _("_Show Pictures in Global Search Results"),
@@ -339,10 +329,10 @@ _add_general_page (FrogrSettingsDialog *self, GtkNotebook *notebook)
                         _("Replace 'Date Posted' with 'Date Taken' for Pictures"),
                         &self->replace_date_posted_cb);
 
-  gtk_box_pack_start (GTK_BOX (gbox), box1, FALSE, FALSE, 0);
+  frogr_box_append (GTK_BOX (gbox), box1);
 
-  gtk_container_set_border_width (GTK_CONTAINER (vbox), 12);
-  gtk_notebook_append_page (notebook, vbox, gtk_label_new_with_mnemonic (_("_General")));
+  _set_page_margins (vbox);
+  frogr_notebook_append_page (notebook, vbox, gtk_label_new_with_mnemonic (_("_General")));
 }
 
 static void
@@ -356,7 +346,6 @@ _add_connection_page (FrogrSettingsDialog *self, GtkNotebook *notebook)
   g_autofree gchar *markup = NULL;
 
   vbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
-  gtk_widget_show (vbox);
 
   /* Proxy settings */
 
@@ -367,14 +356,12 @@ _add_connection_page (FrogrSettingsDialog *self, GtkNotebook *notebook)
   gtk_label_set_markup (GTK_LABEL (label), markup);
 
   gtk_widget_set_halign (label, GTK_ALIGN_START);
-  gtk_box_pack_start (GTK_BOX (vbox), label, FALSE, FALSE, 0);
-  gtk_widget_show (label);
+  frogr_box_append (GTK_BOX (vbox), label);
 
   /* Enable proxy */
 
   cbutton = gtk_check_button_new_with_mnemonic (_("_Enable HTTP Proxy"));
-  gtk_box_pack_start (GTK_BOX (vbox), cbutton, FALSE, FALSE, 0);
-  gtk_widget_show (cbutton);
+  frogr_box_append (GTK_BOX (vbox), cbutton);
   self->use_proxy_cb = cbutton;
 
   /* Proxy host */
@@ -382,80 +369,71 @@ _add_connection_page (FrogrSettingsDialog *self, GtkNotebook *notebook)
   grid = gtk_grid_new ();
   gtk_grid_set_row_spacing (GTK_GRID (grid), 6);
   gtk_grid_set_column_spacing (GTK_GRID (grid), 12);
-  gtk_widget_show (grid);
 
   label = gtk_label_new_with_mnemonic (_("_Host:"));
   gtk_widget_set_halign (GTK_WIDGET (label), GTK_ALIGN_END);
-  gtk_grid_attach (GTK_GRID (grid), label, 0, 0, 1, 1);
-  gtk_widget_show (label);
+  frogr_grid_attach (GTK_GRID (grid), label, 0, 0, 1, 1);
   self->proxy_host_label = label;
 
   entry = gtk_entry_new ();
   gtk_label_set_mnemonic_widget (GTK_LABEL (label), entry);
   gtk_widget_set_hexpand (GTK_WIDGET (entry), TRUE);
-  gtk_grid_attach (GTK_GRID (grid), entry, 1, 0, 1, 1);
-  gtk_widget_show (entry);
+  frogr_grid_attach (GTK_GRID (grid), entry, 1, 0, 1, 1);
   self->proxy_host_entry = entry;
 
   /* Proxy port */
 
   label = gtk_label_new_with_mnemonic (_("_Port:"));
   gtk_widget_set_halign (GTK_WIDGET (label), GTK_ALIGN_END);
-  gtk_grid_attach (GTK_GRID (grid), label, 0, 1, 1, 1);
-  gtk_widget_show (label);
+  frogr_grid_attach (GTK_GRID (grid), label, 0, 1, 1, 1);
   self->proxy_port_label = label;
 
   entry = gtk_entry_new ();
   gtk_label_set_mnemonic_widget (GTK_LABEL (label), entry);
   gtk_widget_set_hexpand (GTK_WIDGET (entry), TRUE);
-  gtk_grid_attach (GTK_GRID (grid), entry, 1, 1, 1, 1);
-  gtk_widget_show (entry);
+  frogr_grid_attach (GTK_GRID (grid), entry, 1, 1, 1, 1);
   self->proxy_port_entry = entry;
 
   /* Proxy username */
 
   label = gtk_label_new_with_mnemonic (_("U_sername:"));
   gtk_widget_set_halign (GTK_WIDGET (label), GTK_ALIGN_END);
-  gtk_grid_attach (GTK_GRID (grid), label, 0, 2, 1, 1);
-  gtk_widget_show (label);
+  frogr_grid_attach (GTK_GRID (grid), label, 0, 2, 1, 1);
   self->proxy_username_label = label;
 
   entry = gtk_entry_new ();
   gtk_label_set_mnemonic_widget (GTK_LABEL (label), entry);
   gtk_widget_set_hexpand (GTK_WIDGET (entry), TRUE);
-  gtk_grid_attach (GTK_GRID (grid), entry, 1, 2, 1, 1);
-  gtk_widget_show (entry);
+  frogr_grid_attach (GTK_GRID (grid), entry, 1, 2, 1, 1);
   self->proxy_username_entry = entry;
 
   /* Proxy password */
 
   label = gtk_label_new_with_mnemonic (_("Pass_word:"));
   gtk_widget_set_halign (GTK_WIDGET (label), GTK_ALIGN_END);
-  gtk_grid_attach (GTK_GRID (grid), label, 0, 3, 1, 1);
-  gtk_widget_show (label);
+  frogr_grid_attach (GTK_GRID (grid), label, 0, 3, 1, 1);
   self->proxy_password_label = label;
 
   entry = gtk_entry_new ();
   gtk_label_set_mnemonic_widget (GTK_LABEL (label), entry);
   gtk_entry_set_visibility (GTK_ENTRY (entry), FALSE);
   gtk_widget_set_hexpand (GTK_WIDGET (entry), TRUE);
-  gtk_grid_attach (GTK_GRID (grid), entry, 1, 3, 1, 1);
-  gtk_widget_show (entry);
+  frogr_grid_attach (GTK_GRID (grid), entry, 1, 3, 1, 1);
   self->proxy_password_entry = entry;
 
-  gtk_box_pack_start (GTK_BOX (vbox), grid, FALSE, FALSE, 0);
+  frogr_box_append (GTK_BOX (vbox), grid);
 
   /* Connect signals */
   g_signal_connect (G_OBJECT (self->use_proxy_cb), "toggled",
                     G_CALLBACK (_on_button_toggled),
                     self);
 
-  g_signal_connect (G_OBJECT (self->proxy_port_entry), "insert-text",
-                    G_CALLBACK (_proxy_port_inserted_cb),
-                    NULL);
+  frogr_entry_connect_insert_text (self->proxy_port_entry,
+                                   G_CALLBACK (_proxy_port_inserted_cb),
+                                   NULL);
 
-  gtk_container_set_border_width (GTK_CONTAINER (vbox), 12);
-  gtk_notebook_append_page (notebook, vbox, gtk_label_new_with_mnemonic (_("Connec_tion")));
+  _set_page_margins (vbox);
+  frogr_notebook_append_page (notebook, vbox, gtk_label_new_with_mnemonic (_("Connec_tion")));
 }
 
 static void
@@ -467,7 +445,6 @@ _add_misc_page (FrogrSettingsDialog *self, GtkNotebook *notebook)
   g_autofree gchar *markup = NULL;
 
   vbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
-  gtk_widget_show (vbox);
 
   /* Other Stuff */
 
@@ -478,11 +455,9 @@ _add_misc_page (FrogrSettingsDialog *self, GtkNotebook *notebook)
   gtk_label_set_markup (GTK_LABEL (label), markup);
 
   gtk_widget_set_halign (label, GTK_ALIGN_START);
-  gtk_box_pack_start (GTK_BOX (vbox), label, FALSE, FALSE, 0);
-  gtk_widget_show (label);
+  frogr_box_append (GTK_BOX (vbox), label);
 
   box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
-  gtk_widget_show (box);
 
   _add_toggleable_item (self, GTK_BOX (box), NULL, FALSE,
                         _("Ena_ble Tags Auto-Completion"),
@@ -499,10 +474,10 @@ _add_misc_page (FrogrSettingsDialog *self, GtkNotebook *notebook)
                         _("_Keep File Extensions in Titles when Loading"),
                         &self->keep_file_extensions_cb);
 
-  gtk_box_pack_start (GTK_BOX (vbox), box, FALSE, FALSE, 0);
+  frogr_box_append (GTK_BOX (vbox), box);
 
-  gtk_container_set_border_width (GTK_CONTAINER (vbox), 12);
-  gtk_notebook_append_page (notebook, vbox, gtk_label_new_with_mnemonic (_("_Misc")));
+  _set_page_margins (vbox);
+  frogr_notebook_append_page (notebook, vbox, gtk_label_new_with_mnemonic (_("_Misc")));
 }
 
 static void
@@ -546,19 +521,19 @@ _fill_dialog_with_data (FrogrSettingsDialog *self)
 
   /* Update widgets' values */
 
-  gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->public_rb),
+  frogr_check_button_set_active (self->public_rb,
                                 self->public_visibility);
-  gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->private_rb),
+  frogr_check_button_set_active (self->private_rb,
                                 !self->public_visibility);
-  gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->family_cb),
+  frogr_check_button_set_active (self->family_cb,
                                 self->family_visibility);
-  gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->friend_cb),
+  frogr_check_button_set_active (self->friend_cb,
                                 self->friend_visibility);
-  gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->show_in_search_cb),
+  frogr_check_button_set_active (self->show_in_search_cb,
                                 self->show_in_search);
-  gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->send_geolocation_data_cb),
+  frogr_check_button_set_active (self->send_geolocation_data_cb,
                                 self->send_geolocation_data);
-  gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->replace_date_posted_cb),
+  frogr_check_button_set_active (self->replace_date_posted_cb,
                                 self->replace_date_posted);
 
   if (self->license >= FSP_LICENSE_NONE && self->license < FSP_LICENSE_LAST)
@@ -567,41 +542,41 @@ _fill_dialog_with_data (FrogrSettingsDialog *self)
     gtk_combo_box_set_active (GTK_COMBO_BOX (self->license_cb), FSP_LICENSE_NONE + 1);
 
   if (self->content_type == FSP_CONTENT_TYPE_SCREENSHOT)
-    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->sshot_content_rb), TRUE);
+    frogr_check_button_set_active (self->sshot_content_rb, TRUE);
   else if (self->content_type == FSP_CONTENT_TYPE_OTHER)
-    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->other_content_rb), TRUE);
+    frogr_check_button_set_active (self->other_content_rb, TRUE);
   else
-    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->photo_content_rb), TRUE);
+    frogr_check_button_set_active (self->photo_content_rb, TRUE);
 
   if (self->safety_level == FSP_SAFETY_LEVEL_MODERATE)
-    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->moderate_rb), TRUE);
+    frogr_check_button_set_active (self->moderate_rb, TRUE);
   else if (self->safety_level == FSP_SAFETY_LEVEL_RESTRICTED)
-    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->restricted_rb), TRUE);
+    frogr_check_button_set_active (self->restricted_rb, TRUE);
   else
-    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->safe_rb), TRUE);
+    frogr_check_button_set_active (self->safe_rb, TRUE);
 
-  gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->enable_tags_autocompletion_cb),
+  frogr_check_button_set_active (self->enable_tags_autocompletion_cb,
                                 self->enable_tags_autocompletion);
-  gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->keep_file_extensions_cb),
+  frogr_check_button_set_active (self->keep_file_extensions_cb,
                                 self->keep_file_extensions);
-  gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->import_tags_cb),
+  frogr_check_button_set_active (self->import_tags_cb,
                                 self->import_tags);
-  gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->use_dark_theme_cb),
+  frogr_check_button_set_active (self->use_dark_theme_cb,
                                 self->use_dark_theme);
-  gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->use_proxy_cb),
+  frogr_check_button_set_active (self->use_proxy_cb,
                                 self->use_proxy);
 
   if (self->proxy_host)
-    gtk_entry_set_text (GTK_ENTRY (self->proxy_host_entry), self->proxy_host);
+    frogr_entry_set_text (self->proxy_host_entry, self->proxy_host);
 
   if (self->proxy_port)
-    gtk_entry_set_text (GTK_ENTRY (self->proxy_port_entry), self->proxy_port);
+    frogr_entry_set_text (self->proxy_port_entry, self->proxy_port);
 
   if (self->proxy_username)
-    gtk_entry_set_text (GTK_ENTRY (self->proxy_username_entry), self->proxy_username);
+    frogr_entry_set_text (self->proxy_username_entry, self->proxy_username);
 
   if (self->proxy_password)
-    gtk_entry_set_text (GTK_ENTRY (self->proxy_password_entry), self->proxy_password);
+    frogr_entry_set_text (self->proxy_password_entry, self->proxy_password);
 
   /* Update UI */
 
@@ -630,22 +605,22 @@ _save_data (FrogrSettingsDialog *self)
   frogr_config_set_use_proxy (self->config, self->use_proxy);
 
   g_free (self->proxy_host);
-  self->proxy_host = g_strdup (gtk_entry_get_text (GTK_ENTRY (self->proxy_host_entry)));
+  self->proxy_host = g_strdup (frogr_entry_get_text (self->proxy_host_entry));
   if (self->proxy_host)
     g_strstrip (self->proxy_host);
 
   g_free (self->proxy_port);
-  self->proxy_port = g_strdup (gtk_entry_get_text (GTK_ENTRY (self->proxy_port_entry)));
+  self->proxy_port = g_strdup (frogr_entry_get_text (self->proxy_port_entry));
   if (self->proxy_port)
     g_strstrip (self->proxy_port);
 
   g_free (self->proxy_username);
-  self->proxy_username = g_strdup (gtk_entry_get_text (GTK_ENTRY (self->proxy_username_entry)));
+  self->proxy_username = g_strdup (frogr_entry_get_text (self->proxy_username_entry));
   if (self->proxy_username)
     g_strstrip (self->proxy_username);
 
   g_free (self->proxy_password);
-  self->proxy_password = g_strdup (gtk_entry_get_text (GTK_ENTRY (self->proxy_password_entry)));
+  self->proxy_password = g_strdup (frogr_entry_get_text (self->proxy_password_entry));
   if (self->proxy_password)
     g_strstrip (self->proxy_password);
 
@@ -681,111 +656,111 @@ _update_ui (FrogrSettingsDialog *self)
 }
 
 static void
-_on_button_toggled (GtkToggleButton *button, gpointer data)
+_on_button_toggled (GtkWidget *button, gpointer data)
 {
   FrogrSettingsDialog *self = NULL;
   gboolean active = FALSE;
 
   self = FROGR_SETTINGS_DIALOG (data);
-  active = gtk_toggle_button_get_active (button);
+  active = frogr_check_button_get_active (button);
 
-  if (GTK_WIDGET (button) == self->public_rb)
+  if (button == self->public_rb)
     {
       self->public_visibility = active;
       DEBUG ("general visibility set to %s", active ? "Public" : "Private");
     }
 
-  if (GTK_WIDGET (button) == self->family_cb)
+  if (button == self->family_cb)
     {
       self->family_visibility = active;
       DEBUG ("family visibility set to %s", active ? "TRUE" : "FALSE");
     }
 
-  if (GTK_WIDGET (button) == self->friend_cb)
+  if (button == self->friend_cb)
     {
       self->friend_visibility = active;
       DEBUG ("friend visibility set to %s", active ? "TRUE" : "FALSE");
     }
 
-  if (GTK_WIDGET (button) == self->show_in_search_cb)
+  if (button == self->show_in_search_cb)
     {
       self->show_in_search = active;
       DEBUG ("Show up in global search results set to %s", active ? "TRUE" : "FALSE");
     }
 
-  if (GTK_WIDGET (button) == self->send_geolocation_data_cb)
+  if (button == self->send_geolocation_data_cb)
     {
       self->send_geolocation_data = active;
       DEBUG ("Send geolocation data set to %s", active ? "TRUE" : "FALSE");
     }
 
-  if (GTK_WIDGET (button) == self->replace_date_posted_cb)
+  if (button == self->replace_date_posted_cb)
     {
       self->replace_date_posted = active;
       DEBUG ("Replace 'Date _Posted' with 'Date Taken' set to %s", active ? "TRUE" : "FALSE");
     }
 
-  if (active && GTK_WIDGET (button) == self->photo_content_rb)
+  if (active && button == self->photo_content_rb)
     {
       self->content_type = FSP_CONTENT_TYPE_PHOTO;
       DEBUG ("Content type set to %d", self->content_type);
     }
 
-  if (active && GTK_WIDGET (button) == self->sshot_content_rb)
+  if (active && button == self->sshot_content_rb)
     {
       self->content_type = FSP_CONTENT_TYPE_SCREENSHOT;
       DEBUG ("Content type set to %d", self->content_type);
     }
 
-  if (active && GTK_WIDGET (button) == self->other_content_rb)
+  if (active && button == self->other_content_rb)
     {
       self->content_type = FSP_CONTENT_TYPE_OTHER;
       DEBUG ("Content type set to %d", self->content_type);
     }
 
-  if (active && GTK_WIDGET (button) == self->safe_rb)
+  if (active && button == self->safe_rb)
     {
       self->safety_level = FSP_SAFETY_LEVEL_SAFE;
       DEBUG ("Content type set to %d", self->safety_level);
     }
 
-  if (active && GTK_WIDGET (button) == self->moderate_rb)
+  if (active && button == self->moderate_rb)
     {
       self->safety_level = FSP_SAFETY_LEVEL_MODERATE;
       DEBUG ("Content type set to %d", self->safety_level);
     }
 
-  if (active && GTK_WIDGET (button) == self->restricted_rb)
+  if (active && button == self->restricted_rb)
     {
       self->safety_level = FSP_SAFETY_LEVEL_RESTRICTED;
       DEBUG ("Content type set to %d", self->safety_level);
     }
 
-  if (GTK_WIDGET (button) == self->enable_tags_autocompletion_cb)
+  if (button == self->enable_tags_autocompletion_cb)
     {
       self->enable_tags_autocompletion = active;
       DEBUG ("Enable tags autocompletion set to %s", active ? "TRUE" : "FALSE");
     }
 
-  if (GTK_WIDGET (button) == self->keep_file_extensions_cb)
+  if (button == self->keep_file_extensions_cb)
     {
       self->keep_file_extensions = active;
       DEBUG ("Keep file extensions in title set to %s", active ? "TRUE" : "FALSE");
     }
 
-  if (GTK_WIDGET (button) == self->import_tags_cb)
+  if (button == self->import_tags_cb)
     {
       self->import_tags = active;
       DEBUG ("import tags from pictures metadata set to %s", active ? "TRUE" : "FALSE");
     }
 
-  if (GTK_WIDGET (button) == self->use_dark_theme_cb)
+  if (button == self->use_dark_theme_cb)
     {
       self->use_dark_theme = active;
       DEBUG ("Use Dark Theme set to %s", active ? "TRUE" : "FALSE");
     }
 
-  if (GTK_WIDGET (button) == self->use_proxy_cb)
+  if (button == self->use_proxy_cb)
     {
       self->use_proxy = active;
       DEBUG ("Enable HTTP Proxy: %s", active ? "YES" : "NO");
@@ -851,7 +826,7 @@ static void _dialog_response_cb (FrogrDialog *dialog, gint response, gpointer da
       frogr_controller_set_use_dark_theme (self->controller, self->use_dark_theme);
     }
 
-  gtk_widget_hide (GTK_WIDGET (self));
+  gtk_widget_set_visible (GTK_WIDGET (self), FALSE);
 }
 
 static void
@@ -956,8 +931,7 @@ frogr_settings_dialog_init (FrogrSettingsDialog *self)
   vbox = frogr_dialog_get_content_area (FROGR_DIALOG (self));
 
   notebook = GTK_NOTEBOOK (gtk_notebook_new ());
-  gtk_box_pack_start (GTK_BOX (vbox), GTK_WIDGET (notebook), TRUE, TRUE, 0);
-  gtk_widget_show (GTK_WIDGET (notebook));
+  frogr_box_pack_start (GTK_BOX (vbox), GTK_WIDGET (notebook), TRUE, TRUE, 0);
 
   _add_general_page (self, notebook);
   _add_connection_page (self, notebook);
@@ -994,5 +968,5 @@ frogr_settings_dialog_show (GtkWindow *parent)
     }
 
   _fill_dialog_with_data(_instance);
-  gtk_widget_show (GTK_WIDGET (_instance));
+  gtk_window_present (GTK_WINDOW (_instance));
 }

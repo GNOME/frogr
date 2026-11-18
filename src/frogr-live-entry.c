@@ -21,6 +21,7 @@
 #include "frogr-live-entry.h"
 
 #include "frogr-global-defs.h"
+#include "frogr-gtk-compat.h"
 #include "frogr-picture.h"
 
 #include <config.h>
@@ -141,7 +142,7 @@ _completion_match_selected_cb (GtkEntryCompletion *widget, GtkTreeModel *model,
   self = FROGR_LIVE_ENTRY (data);
   gtk_tree_model_get (model, iter, TEXT_COL, &entry, -1);
 
-  entry_text = gtk_entry_get_text (GTK_ENTRY (self));
+  entry_text = frogr_entry_get_text (GTK_WIDGET (self));
   matching_text = g_strrstr (entry_text, " ");
   if (matching_text)
     matching_text++;
@@ -154,7 +155,7 @@ _completion_match_selected_cb (GtkEntryCompletion *widget, GtkTreeModel *model,
   base_text = gtk_editable_get_chars (GTK_EDITABLE (self), 0, entry_text_len - matching_text_len);
   new_text = g_strdup_printf ("%s%s ", base_text, entry);
 
-  gtk_entry_set_text (GTK_ENTRY (self), new_text);
+  frogr_entry_set_text (GTK_WIDGET (self), new_text);
   gtk_editable_set_position (GTK_EDITABLE (self), -1);
 
   return TRUE;

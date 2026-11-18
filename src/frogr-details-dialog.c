@@ -23,6 +23,7 @@
 #include "frogr-config.h"
 #include "frogr-controller.h"
 #include "frogr-global-defs.h"
+#include "frogr-gtk-compat.h"
 #include "frogr-live-entry.h"
 #include "frogr-main-view.h"
 #include "frogr-model.h"
@@ -67,12 +68,10 @@ struct _FrogrDetailsDialog {
 
   GtkWidget *picture_img;
   GtkWidget *picture_button;
-  GtkWidget *picture_container;
   GtkWidget *mpictures_label;
   GdkPixbuf *mpictures_pixbuf;
 
   GSList *pictures;
-  gulong picture_button_handler_id;
   gchar *reference_description;
 };
 
@@ -120,11 +119,11 @@ static gboolean _validate_dialog_data (FrogrDetailsDialog *self);
 
 static gboolean _save_data (FrogrDetailsDialog *self);
 
-static void _on_radio_button_clicked (GtkButton *tbutton, gpointer data);
+static void _on_radio_button_toggled (GtkWidget *button, gpointer data);
 
 static void _on_picture_button_clicked (GtkButton *button, gpointer data);
 
-static void _on_toggle_button_toggled (GtkToggleButton *tbutton, gpointer data);
+static void _on_toggle_button_toggled (GtkWidget *button, gpointer data);
 
 static void _dialog_response_cb (FrogrDialog *dialog, gint response, gpointer data);
 
@@ -149,7 +148,6 @@ _create_widgets (FrogrDetailsDialog *self)
   GtkWidget *private_hbox = NULL;
   GtkWidget *content_type_hbox = NULL;
   GtkWidget *safety_level_hbox = NULL;
-  GtkWidget *picture_frame = NULL;
   GtkWidget *label = NULL;
   GtkWidget *widget = NULL;
   GtkWidget *grid = NULL;
@@ -159,104 +157,87 @@ _create_widgets (FrogrDetailsDialog *self)
 
   hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 18);
   gtk_widget_set_margin_bottom (hbox, 6);
-  gtk_widget_show (hbox);
 
   vbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
-  gtk_widget_show (vbox);
 
   /* Left side (image, radio buttons, checkboxes...) */
 
   grid = gtk_grid_new ();
   gtk_grid_set_row_spacing (GTK_GRID (grid), 6);
   gtk_grid_set_column_spacing (GTK_GRID (grid), 12);
-  gtk_widget_show (grid);
 
+  /* The picture, hidden until loaded from disk */
   widget = gtk_button_new ();
   gtk_widget_set_tooltip_text (widget, _("Open with image viewer"));
-  gtk_button_set_relief (GTK_BUTTON (widget), GTK_RELIEF_NONE);
-  gtk_widget_show (widget);
+  gtk_widget_set_halign (widget, GTK_ALIGN_CENTER);
+  frogr_button_set_flat (GTK_BUTTON (widget));
+  frogr_grid_attach (GTK_GRID (grid), widget, 1, 0, 1, 1);
+  gtk_widget_set_visible (widget, FALSE);
   self->picture_button = widget;
 
-  picture_frame = gtk_frame_new (NULL);
-  gtk_frame_set_shadow_type (GTK_FRAME (picture_frame), GTK_SHADOW_NONE);
-  gtk_widget_set_halign (GTK_WIDGET (picture_frame), GTK_ALIGN_CENTER);
-  gtk_widget_show (picture_frame);
-
-  gtk_grid_attach (GTK_GRID (grid), picture_frame, 1, 0, 1, 1);
-  self->picture_container = picture_frame;
   self->picture_img = gtk_image_new ();
+  frogr_button_set_child (GTK_BUTTON (self->picture_button), self->picture_img);
+
+  g_signal_connect (G_OBJECT (self->picture_button), "clicked",
+                    G_CALLBACK (_on_picture_button_clicked),
+                    self);
 
   widget = gtk_label_new (NULL);
   gtk_widget_set_margin_bottom (widget, 6);
-  gtk_grid_attach (GTK_GRID (grid), widget, 1, 1, 1, 1);
-  gtk_widget_show (widget);
+  frogr_grid_attach (GTK_GRID (grid), widget, 1, 1, 1, 1);
   self->mpictures_label = widget;
   self->mpictures_pixbuf = NULL;
 
   label = gtk_label_new_with_mnemonic (_("_Title:"));
   gtk_widget_set_halign (GTK_WIDGET (label), GTK_ALIGN_END);
-  gtk_grid_attach (GTK_GRID (grid), label, 0, 2, 1, 1);
-  gtk_widget_show (label);
+  frogr_grid_attach (GTK_GRID (grid), label, 0, 2, 1, 1);
 
   widget = gtk_entry_new ();
   gtk_label_set_mnemonic_widget (GTK_LABEL (label), widget);
   gtk_widget_set_hexpand (GTK_WIDGET (widget), TRUE);
-  gtk_grid_attach (GTK_GRID (grid), widget, 1, 2, 1, 1);
-  gtk_widget_show (widget);
+  frogr_grid_attach (GTK_GRID (grid), widget, 1, 2, 1, 1);
   self->title_entry = widget;
 
   label = gtk_label_new_with_mnemonic (_("_Description:"));
   gtk_widget_set_halign (GTK_WIDGET (label), GTK_ALIGN_END);
   gtk_widget_set_valign (GTK_WIDGET (label), GTK_ALIGN_START);
-  gtk_grid_attach (GTK_GRID (grid), label, 0, 3, 1, 1);
-  gtk_widget_show (label);
+  frogr_grid_attach (GTK_GRID (grid), label, 0, 3, 1, 1);
 
   widget = gtk_text_view_new ();
   gtk_label_set_mnemonic_widget (GTK_LABEL (label), widget);
   gtk_text_view_set_accepts_tab (GTK_TEXT_VIEW (widget), FALSE);
   gtk_text_view_set_wrap_mode (GTK_TEXT_VIEW (widget), GTK_WRAP_WORD);
-  gtk_widget_show (widget);
 
-  scroller = gtk_scrolled_window_new (NULL, NULL);
-  gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scroller),
-                                  GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
-  gtk_scrolled_window_set_shadow_type (GTK_SCROLLED_WINDOW (scroller),
-                                       GTK_SHADOW_ETCHED_IN);
-  gtk_container_add (GTK_CONTAINER (scroller), widget);
+  scroller = frogr_scrolled_window_new (widget, TRUE);
 
   gtk_widget_set_hexpand (GTK_WIDGET (scroller), TRUE);
   gtk_widget_set_vexpand (GTK_WIDGET (scroller), TRUE);
-  gtk_grid_attach (GTK_GRID (grid), scroller, 1, 3, 1, 1);
-  gtk_widget_show (scroller);
+  frogr_grid_attach (GTK_GRID (grid), scroller, 1, 3, 1, 1);
   self->desc_tview = widget;
   self->text_buffer =
     gtk_text_view_get_buffer (GTK_TEXT_VIEW (self->desc_tview));
 
   label = gtk_label_new_with_mnemonic (_("Ta_gs:"));
   gtk_widget_set_halign (GTK_WIDGET (label), GTK_ALIGN_END);
-  gtk_grid_attach (GTK_GRID (grid), label, 0, 4, 1, 1);
-  gtk_widget_show (label);
+  frogr_grid_attach (GTK_GRID (grid), label, 0, 4, 1, 1);
 
   widget = frogr_live_entry_new ();
   gtk_label_set_mnemonic_widget (GTK_LABEL (label), widget);
   gtk_widget_set_hexpand (GTK_WIDGET (widget), TRUE);
-  gtk_grid_attach (GTK_GRID (grid), widget, 1, 4, 1, 1);
-  gtk_widget_show (widget);
+  frogr_grid_attach (GTK_GRID (grid), widget, 1, 4, 1, 1);
   self->tags_entry = widget;
 
-  gtk_box_pack_start (GTK_BOX (vbox), grid, TRUE, TRUE, 0);
+  frogr_box_pack_start (GTK_BOX (vbox), grid, TRUE, TRUE, 0);
 
-  gtk_box_pack_start (GTK_BOX (hbox), vbox, TRUE, TRUE, 0);
+  frogr_box_pack_start (GTK_BOX (hbox), vbox, TRUE, TRUE, 0);
 
   /* Right side (text fields) */
 
   vbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 12);
-  gtk_widget_show (vbox);
 
   /* Visibility */
 
   section_vbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
-  gtk_widget_show (section_vbox);
 
   markup = g_markup_printf_escaped ("<span weight=\"bold\">%s</span>",
                                     _("Visibility"));
@@ -265,51 +246,41 @@ _create_widgets (FrogrDetailsDialog *self)
   g_free (markup);
 
   gtk_widget_set_halign (widget, GTK_ALIGN_START);
-  gtk_box_pack_start (GTK_BOX (section_vbox), widget, FALSE, FALSE, 0);
-  gtk_widget_show (widget);
+  frogr_box_append (GTK_BOX (section_vbox), widget);
 
   internal_hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
 
-  widget = gtk_radio_button_new_with_mnemonic (NULL, _("_Private"));
-  gtk_box_pack_start (GTK_BOX (internal_hbox), widget, FALSE, FALSE, 0);
-  gtk_widget_show (widget);
+  widget = frogr_radio_button_new_with_mnemonic (NULL, _("_Private"));
+  frogr_box_append (GTK_BOX (internal_hbox), widget);
   self->private_rb = widget;
 
-  widget = gtk_radio_button_new_with_mnemonic_from_widget (GTK_RADIO_BUTTON (self->private_rb), _("P_ublic"));
-  gtk_box_pack_start (GTK_BOX (internal_hbox), widget, FALSE, FALSE, 0);
-  gtk_widget_show (widget);
+  widget = frogr_radio_button_new_with_mnemonic (self->private_rb, _("P_ublic"));
+  frogr_box_append (GTK_BOX (internal_hbox), widget);
   self->public_rb = widget;
 
-  gtk_box_pack_start (GTK_BOX (section_vbox), internal_hbox, FALSE, FALSE, 0);
-  gtk_widget_show (internal_hbox);
+  frogr_box_append (GTK_BOX (section_vbox), internal_hbox);
 
   internal_hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
-  gtk_widget_show (internal_hbox);
 
   private_hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-  gtk_widget_show (private_hbox);
 
   widget = gtk_check_button_new_with_mnemonic (_("_Family"));
-  gtk_box_pack_start (GTK_BOX (private_hbox), widget, FALSE, FALSE, 0);
-  gtk_widget_show (widget);
+  frogr_box_append (GTK_BOX (private_hbox), widget);
   self->family_cb = widget;
 
   widget = gtk_check_button_new_with_mnemonic (_("F_riends"));
-  gtk_box_pack_start (GTK_BOX (private_hbox), widget, FALSE, FALSE, 0);
-  gtk_widget_show (widget);
+  frogr_box_append (GTK_BOX (private_hbox), widget);
   self->friend_cb = widget;
 
-  gtk_box_pack_start (GTK_BOX (internal_hbox), private_hbox, FALSE, FALSE, 12);
-  gtk_box_pack_start (GTK_BOX (section_vbox), internal_hbox, FALSE, FALSE, 0);
-  gtk_box_pack_start (GTK_BOX (vbox), section_vbox, FALSE, FALSE, 0);
+  frogr_box_pack_start (GTK_BOX (internal_hbox), private_hbox, FALSE, FALSE, 12);
+  frogr_box_append (GTK_BOX (section_vbox), internal_hbox);
+  frogr_box_append (GTK_BOX (vbox), section_vbox);
 
   /* Content type */
 
   section_vbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
-  gtk_widget_show (section_vbox);
 
   content_type_hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-  gtk_widget_show (content_type_hbox);
 
   markup = g_markup_printf_escaped ("<span weight=\"bold\">%s</span>",
                                     _("Content Type"));
@@ -318,34 +289,28 @@ _create_widgets (FrogrDetailsDialog *self)
   g_free (markup);
 
   gtk_widget_set_halign (widget, GTK_ALIGN_START);
-  gtk_box_pack_start (GTK_BOX (section_vbox), widget, FALSE, FALSE, 0);
-  gtk_widget_show (widget);
+  frogr_box_append (GTK_BOX (section_vbox), widget);
 
-  widget = gtk_radio_button_new_with_mnemonic (NULL, _("P_hoto"));
-  gtk_box_pack_start (GTK_BOX (content_type_hbox), widget, FALSE, FALSE, 0);
-  gtk_widget_show (widget);
+  widget = frogr_radio_button_new_with_mnemonic (NULL, _("P_hoto"));
+  frogr_box_append (GTK_BOX (content_type_hbox), widget);
   self->photo_content_rb = widget;
 
-  widget = gtk_radio_button_new_with_mnemonic_from_widget (GTK_RADIO_BUTTON (self->photo_content_rb), _("Scree_nshot"));
-  gtk_box_pack_start (GTK_BOX (content_type_hbox), widget, FALSE, FALSE, 0);
-  gtk_widget_show (widget);
+  widget = frogr_radio_button_new_with_mnemonic (self->photo_content_rb, _("Scree_nshot"));
+  frogr_box_append (GTK_BOX (content_type_hbox), widget);
   self->sshot_content_rb = widget;
 
-  widget = gtk_radio_button_new_with_mnemonic_from_widget (GTK_RADIO_BUTTON (self->photo_content_rb), _("Oth_er"));
-  gtk_box_pack_start (GTK_BOX (content_type_hbox), widget, FALSE, FALSE, 0);
-  gtk_widget_show (widget);
+  widget = frogr_radio_button_new_with_mnemonic (self->photo_content_rb, _("Oth_er"));
+  frogr_box_append (GTK_BOX (content_type_hbox), widget);
   self->other_content_rb = widget;
 
-  gtk_box_pack_start (GTK_BOX (section_vbox), content_type_hbox, FALSE, FALSE, 0);
-  gtk_box_pack_start (GTK_BOX (vbox), section_vbox, FALSE, FALSE, 0);
+  frogr_box_append (GTK_BOX (section_vbox), content_type_hbox);
+  frogr_box_append (GTK_BOX (vbox), section_vbox);
 
   /* Safety level */
 
   section_vbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
-  gtk_widget_show (section_vbox);
 
   safety_level_hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-  gtk_widget_show (safety_level_hbox);
 
   markup = g_markup_printf_escaped ("<span weight=\"bold\">%s</span>",
                                     _("Safety Level"));
@@ -354,31 +319,26 @@ _create_widgets (FrogrDetailsDialog *self)
   g_free (markup);
 
   gtk_widget_set_halign (widget, GTK_ALIGN_START);
-  gtk_box_pack_start (GTK_BOX (section_vbox), widget, FALSE, FALSE, 0);
-  gtk_widget_show (widget);
+  frogr_box_append (GTK_BOX (section_vbox), widget);
 
-  widget = gtk_radio_button_new_with_mnemonic (NULL, _("S_afe"));
-  gtk_box_pack_start (GTK_BOX (safety_level_hbox), widget, FALSE, FALSE, 0);
-  gtk_widget_show (widget);
+  widget = frogr_radio_button_new_with_mnemonic (NULL, _("S_afe"));
+  frogr_box_append (GTK_BOX (safety_level_hbox), widget);
   self->safe_rb = widget;
 
-  widget = gtk_radio_button_new_with_mnemonic_from_widget (GTK_RADIO_BUTTON (self->safe_rb), _("_Moderate"));
-  gtk_box_pack_start (GTK_BOX (safety_level_hbox), widget, FALSE, FALSE, 0);
-  gtk_widget_show (widget);
+  widget = frogr_radio_button_new_with_mnemonic (self->safe_rb, _("_Moderate"));
+  frogr_box_append (GTK_BOX (safety_level_hbox), widget);
   self->moderate_rb = widget;
 
-  widget = gtk_radio_button_new_with_mnemonic_from_widget (GTK_RADIO_BUTTON (self->safe_rb), _("Restr_icted"));
-  gtk_box_pack_start (GTK_BOX (safety_level_hbox), widget, FALSE, FALSE, 0);
-  gtk_widget_show (widget);
+  widget = frogr_radio_button_new_with_mnemonic (self->safe_rb, _("Restr_icted"));
+  frogr_box_append (GTK_BOX (safety_level_hbox), widget);
   self->restricted_rb = widget;
 
-  gtk_box_pack_start (GTK_BOX (section_vbox), safety_level_hbox, FALSE, FALSE, 0);
-  gtk_box_pack_start (GTK_BOX (vbox), section_vbox, FALSE, FALSE, 0);
+  frogr_box_append (GTK_BOX (section_vbox), safety_level_hbox);
+  frogr_box_append (GTK_BOX (vbox), section_vbox);
 
   /* License type */
 
   section_vbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
-  gtk_widget_show (section_vbox);
 
   markup = g_markup_printf_escaped ("<span weight=\"bold\">%s</span>",
                                     _("License Type"));
@@ -387,23 +347,20 @@ _create_widgets (FrogrDetailsDialog *self)
   g_free (markup);
 
   gtk_widget_set_halign (widget, GTK_ALIGN_START);
-  gtk_box_pack_start (GTK_BOX (section_vbox), widget, FALSE, FALSE, 0);
-  gtk_widget_show (widget);
+  frogr_box_append (GTK_BOX (section_vbox), widget);
 
   widget = gtk_combo_box_text_new ();
   for (i = 0; license_descriptions[i]; i++)
     gtk_combo_box_text_insert (GTK_COMBO_BOX_TEXT (widget), i, NULL, _(license_descriptions[i]));
 
-  gtk_widget_show (widget);
   self->license_cb = widget;
 
-  gtk_box_pack_start (GTK_BOX (section_vbox), widget, FALSE, FALSE, 0);
-  gtk_box_pack_start (GTK_BOX (vbox), section_vbox, FALSE, FALSE, 0);
+  frogr_box_append (GTK_BOX (section_vbox), widget);
+  frogr_box_append (GTK_BOX (vbox), section_vbox);
 
   /* Other properties */
 
   section_vbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
-  gtk_widget_show (section_vbox);
 
   markup = g_markup_printf_escaped ("<span weight=\"bold\">%s</span>",
                                     _("Other Properties"));
@@ -412,37 +369,33 @@ _create_widgets (FrogrDetailsDialog *self)
   g_free (markup);
 
   gtk_widget_set_halign (widget, GTK_ALIGN_START);
-  gtk_box_pack_start (GTK_BOX (section_vbox), widget, FALSE, FALSE, 0);
-  gtk_widget_show (widget);
+  frogr_box_append (GTK_BOX (section_vbox), widget);
 
   widget = gtk_check_button_new_with_mnemonic (_("_Show Up in Global Search Results"));
-  gtk_box_pack_start (GTK_BOX (section_vbox), widget, FALSE, FALSE, 0);
-  gtk_widget_show (widget);
+  frogr_box_append (GTK_BOX (section_vbox), widget);
   self->show_in_search_cb = widget;
 
   widget = gtk_check_button_new_with_mnemonic (_("Set Geo_location Information"));
-  gtk_box_pack_start (GTK_BOX (section_vbox), widget, FALSE, FALSE, 0);
-  gtk_widget_show (widget);
+  frogr_box_append (GTK_BOX (section_vbox), widget);
   self->send_location_cb = widget;
 
   widget = gtk_check_button_new_with_mnemonic (_("Replace 'Date Posted' with 'Date Taken'"));
-  gtk_box_pack_start (GTK_BOX (section_vbox), widget, FALSE, FALSE, 0);
-  gtk_widget_show (widget);
+  frogr_box_append (GTK_BOX (section_vbox), widget);
   self->replace_date_posted_cb = widget;
 
-  gtk_box_pack_start (GTK_BOX (vbox), section_vbox, FALSE, FALSE, 0);
+  frogr_box_append (GTK_BOX (vbox), section_vbox);
 
-  gtk_box_pack_start (GTK_BOX (hbox), vbox, FALSE, FALSE, 0);
+  frogr_box_append (GTK_BOX (hbox), vbox);
 
   main_vbox = frogr_dialog_get_content_area (FROGR_DIALOG (self));
-  gtk_box_pack_start (GTK_BOX (main_vbox), hbox, TRUE, TRUE, 0);
+  frogr_box_pack_start (GTK_BOX (main_vbox), hbox, TRUE, TRUE, 0);
 
   /* Connect signals */
-  g_signal_connect (G_OBJECT (self->public_rb), "clicked",
-                    G_CALLBACK (_on_radio_button_clicked), self);
+  g_signal_connect (G_OBJECT (self->public_rb), "toggled",
+                    G_CALLBACK (_on_radio_button_toggled), self);
 
-  g_signal_connect (G_OBJECT (self->private_rb), "clicked",
-                    G_CALLBACK (_on_radio_button_clicked), self);
+  g_signal_connect (G_OBJECT (self->private_rb), "toggled",
+                    G_CALLBACK (_on_radio_button_toggled), self);
 
   g_signal_connect (G_OBJECT (self->family_cb), "toggled",
                     G_CALLBACK (_on_toggle_button_toggled), self);
@@ -459,26 +412,25 @@ _create_widgets (FrogrDetailsDialog *self)
   g_signal_connect (G_OBJECT (self->replace_date_posted_cb), "toggled",
                     G_CALLBACK (_on_toggle_button_toggled), self);
 
-  g_signal_connect (G_OBJECT (self->photo_content_rb), "clicked",
-                    G_CALLBACK (_on_radio_button_clicked), self);
+  g_signal_connect (G_OBJECT (self->photo_content_rb), "toggled",
+                    G_CALLBACK (_on_radio_button_toggled), self);
 
-  g_signal_connect (G_OBJECT (self->sshot_content_rb), "clicked",
-                    G_CALLBACK (_on_radio_button_clicked), self);
+  g_signal_connect (G_OBJECT (self->sshot_content_rb), "toggled",
+                    G_CALLBACK (_on_radio_button_toggled), self);
 
-  g_signal_connect (G_OBJECT (self->other_content_rb), "clicked",
-                    G_CALLBACK (_on_radio_button_clicked), self);
+  g_signal_connect (G_OBJECT (self->other_content_rb), "toggled",
+                    G_CALLBACK (_on_radio_button_toggled), self);
 
-  g_signal_connect (G_OBJECT (self->safe_rb), "clicked",
-                    G_CALLBACK (_on_radio_button_clicked), self);
+  g_signal_connect (G_OBJECT (self->safe_rb), "toggled",
+                    G_CALLBACK (_on_radio_button_toggled), self);
 
-  g_signal_connect (G_OBJECT (self->moderate_rb), "clicked",
-                    G_CALLBACK (_on_radio_button_clicked), self);
+  g_signal_connect (G_OBJECT (self->moderate_rb), "toggled",
+                    G_CALLBACK (_on_radio_button_toggled), self);
 
-  g_signal_connect (G_OBJECT (self->restricted_rb), "clicked",
-                    G_CALLBACK (_on_radio_button_clicked), self);
+  g_signal_connect (G_OBJECT (self->restricted_rb), "toggled",
+                    G_CALLBACK (_on_radio_button_toggled), self);
 
   /* Show widgets */
-  gtk_widget_show (main_vbox);
 }
 
 static void
@@ -487,7 +439,7 @@ _update_ui (FrogrDetailsDialog *self)
   gboolean active;
 
   /* Adjust sensitiveness for check buttons */
-  active = gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (self->public_rb));
+  active = frogr_check_button_get_active (self->public_rb);
   gtk_widget_set_sensitive (self->friend_cb, !active);
   gtk_widget_set_sensitive (self->family_cb, !active);
 }
@@ -514,7 +466,7 @@ _load_picture_from_disk (FrogrDetailsDialog *self)
         }
 
       /* Just set the pixbuf in the image */
-      gtk_image_set_from_pixbuf (GTK_IMAGE (self->picture_img), self->mpictures_pixbuf);
+      frogr_image_set_from_pixbuf (GTK_IMAGE (self->picture_img), self->mpictures_pixbuf);
 
       /* Visually indicate how many pictures are being edited */
       mpictures_str = g_strdup_printf (ngettext ("(%d Picture)", "(%d Pictures)", n_pictures), n_pictures);
@@ -570,7 +522,7 @@ _load_picture_from_disk_cb (GObject *object,
         }
 
       if (pixbuf)
-        gtk_image_set_from_pixbuf (GTK_IMAGE (self->picture_img), pixbuf);
+        frogr_image_set_from_pixbuf (GTK_IMAGE (self->picture_img), pixbuf);
 
       /* Everything should be fine by now, show it */
       _place_picture_in_dialog_and_show (self);
@@ -583,7 +535,7 @@ _load_picture_from_disk_cb (GObject *object,
       g_autofree gchar *error_msg = NULL;
 
       parent_window = gtk_window_get_transient_for (GTK_WINDOW (self));
-      gtk_widget_destroy (GTK_WIDGET (self));
+      frogr_window_destroy (GTK_WINDOW (self));
 
       if (error)
         error_msg = g_strdup (error->message);
@@ -597,18 +549,8 @@ _load_picture_from_disk_cb (GObject *object,
 static void
 _place_picture_in_dialog_and_show (FrogrDetailsDialog *self)
 {
-  gtk_button_set_image (GTK_BUTTON (self->picture_button),
-                        self->picture_img);
-
-  gtk_container_add (GTK_CONTAINER (self->picture_container),
-                     self->picture_button);
-
-  self->picture_button_handler_id =
-    g_signal_connect (G_OBJECT (self->picture_button), "clicked",
-                      G_CALLBACK (_on_picture_button_clicked),
-                      self);
-
-  gtk_widget_show (GTK_WIDGET (self));
+  gtk_widget_set_visible (self->picture_button, TRUE);
+  gtk_window_present (GTK_WINDOW (self));
 }
 
 static void
@@ -616,7 +558,6 @@ _fill_dialog_with_data (FrogrDetailsDialog *self)
 {
   FrogrPicture *picture;
   GSList *item;
-  GtkWidget *picture_widget;
   gchar *title_val = NULL;
   gchar *desc_val = NULL;
   gchar *tags_val = NULL;
@@ -707,39 +648,39 @@ _fill_dialog_with_data (FrogrDetailsDialog *self)
         tags_val = NULL;
 
       /* Check radio and check buttons consistence */
-      if (!gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->public_rb)))
+      if (!frogr_check_button_get_inconsistent (self->public_rb))
         {
-          gtk_toggle_button_set_inconsistent (GTK_TOGGLE_BUTTON (self->public_rb),
+          frogr_check_button_set_inconsistent (self->public_rb,
                                               is_public_val != is_public);
         }
-      if (!gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->private_rb)))
+      if (!frogr_check_button_get_inconsistent (self->private_rb))
         {
-          gtk_toggle_button_set_inconsistent (GTK_TOGGLE_BUTTON (self->private_rb),
+          frogr_check_button_set_inconsistent (self->private_rb,
                                               is_public_val != is_public);
         }
-      if (!gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->family_cb)))
+      if (!frogr_check_button_get_inconsistent (self->family_cb))
         {
-          gtk_toggle_button_set_inconsistent (GTK_TOGGLE_BUTTON (self->family_cb),
+          frogr_check_button_set_inconsistent (self->family_cb,
                                               is_family_val != is_family);
         }
-      if (!gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->friend_cb)))
+      if (!frogr_check_button_get_inconsistent (self->friend_cb))
         {
-          gtk_toggle_button_set_inconsistent (GTK_TOGGLE_BUTTON (self->friend_cb),
+          frogr_check_button_set_inconsistent (self->friend_cb,
                                               is_friend_val != is_friend);
         }
-      if (!gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->show_in_search_cb)))
+      if (!frogr_check_button_get_inconsistent (self->show_in_search_cb))
         {
-          gtk_toggle_button_set_inconsistent (GTK_TOGGLE_BUTTON (self->show_in_search_cb),
+          frogr_check_button_set_inconsistent (self->show_in_search_cb,
                                               show_in_search_val != show_in_search);
         }
-      if (!gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->send_location_cb)))
+      if (!frogr_check_button_get_inconsistent (self->send_location_cb))
         {
-          gtk_toggle_button_set_inconsistent (GTK_TOGGLE_BUTTON (self->send_location_cb),
+          frogr_check_button_set_inconsistent (self->send_location_cb,
                                               send_location_val != send_location);
         }
-      if (!gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->replace_date_posted_cb)))
+      if (!frogr_check_button_get_inconsistent (self->replace_date_posted_cb))
         {
-          gtk_toggle_button_set_inconsistent (GTK_TOGGLE_BUTTON (self->replace_date_posted_cb),
+          frogr_check_button_set_inconsistent (self->replace_date_posted_cb,
                                               replace_date_posted_val != replace_date_posted);
         }
 
@@ -748,39 +689,39 @@ _fill_dialog_with_data (FrogrDetailsDialog *self)
           license_inconsistent = TRUE;
         }
 
-      if (!gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->photo_content_rb)))
+      if (!frogr_check_button_get_inconsistent (self->photo_content_rb))
         {
-          gtk_toggle_button_set_inconsistent (GTK_TOGGLE_BUTTON (self->photo_content_rb),
+          frogr_check_button_set_inconsistent (self->photo_content_rb,
                                               content_type_val != content_type);
         }
-      if (!gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->photo_content_rb)))
+      if (!frogr_check_button_get_inconsistent (self->photo_content_rb))
         {
-          gtk_toggle_button_set_inconsistent (GTK_TOGGLE_BUTTON (self->photo_content_rb),
+          frogr_check_button_set_inconsistent (self->photo_content_rb,
                                               content_type_val != content_type);
         }
-      if (!gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->sshot_content_rb)))
+      if (!frogr_check_button_get_inconsistent (self->sshot_content_rb))
         {
-          gtk_toggle_button_set_inconsistent (GTK_TOGGLE_BUTTON (self->sshot_content_rb),
+          frogr_check_button_set_inconsistent (self->sshot_content_rb,
                                               content_type_val != content_type);
         }
-      if (!gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->other_content_rb)))
+      if (!frogr_check_button_get_inconsistent (self->other_content_rb))
         {
-          gtk_toggle_button_set_inconsistent (GTK_TOGGLE_BUTTON (self->other_content_rb),
+          frogr_check_button_set_inconsistent (self->other_content_rb,
                                               content_type_val != content_type);
         }
-      if (!gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->safe_rb)))
+      if (!frogr_check_button_get_inconsistent (self->safe_rb))
         {
-          gtk_toggle_button_set_inconsistent (GTK_TOGGLE_BUTTON (self->safe_rb),
+          frogr_check_button_set_inconsistent (self->safe_rb,
                                               safety_level_val != safety_level);
         }
-      if (!gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->moderate_rb)))
+      if (!frogr_check_button_get_inconsistent (self->moderate_rb))
         {
-          gtk_toggle_button_set_inconsistent (GTK_TOGGLE_BUTTON (self->moderate_rb),
+          frogr_check_button_set_inconsistent (self->moderate_rb,
                                               safety_level_val != safety_level);
         }
-      if (!gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->restricted_rb)))
+      if (!frogr_check_button_get_inconsistent (self->restricted_rb))
         {
-          gtk_toggle_button_set_inconsistent (GTK_TOGGLE_BUTTON (self->restricted_rb),
+          frogr_check_button_set_inconsistent (self->restricted_rb,
                                               safety_level_val != safety_level);
         }
 
@@ -799,7 +740,7 @@ _fill_dialog_with_data (FrogrDetailsDialog *self)
   /* Fill in with data */
 
   if (title_val != NULL)
-    gtk_entry_set_text (GTK_ENTRY (self->title_entry), title_val);
+    frogr_entry_set_text (self->title_entry, title_val);
 
   if (desc_val != NULL)
     {
@@ -813,24 +754,24 @@ _fill_dialog_with_data (FrogrDetailsDialog *self)
     }
 
   if (tags_val != NULL)
-    gtk_entry_set_text (GTK_ENTRY (self->tags_entry), tags_val);
+    frogr_entry_set_text (self->tags_entry, tags_val);
 
-  if (!gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->public_rb)))
-    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->public_rb), is_public_val);
-  if (!gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->private_rb)))
-    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->private_rb), !is_public_val);
+  if (!frogr_check_button_get_inconsistent (self->public_rb))
+    frogr_check_button_set_active (self->public_rb, is_public_val);
+  if (!frogr_check_button_get_inconsistent (self->private_rb))
+    frogr_check_button_set_active (self->private_rb, !is_public_val);
 
-  if (!gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->friend_cb)))
-    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->friend_cb), is_friend_val);
-  if (!gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->family_cb)))
-    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->family_cb), is_family_val);
+  if (!frogr_check_button_get_inconsistent (self->friend_cb))
+    frogr_check_button_set_active (self->friend_cb, is_friend_val);
+  if (!frogr_check_button_get_inconsistent (self->family_cb))
+    frogr_check_button_set_active (self->family_cb, is_family_val);
 
-  if (!gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->show_in_search_cb)))
-    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->show_in_search_cb), show_in_search_val);
-  if (!gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->send_location_cb)))
-    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->send_location_cb), send_location_val);
-  if (!gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->replace_date_posted_cb)))
-    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->replace_date_posted_cb), replace_date_posted_val);
+  if (!frogr_check_button_get_inconsistent (self->show_in_search_cb))
+    frogr_check_button_set_active (self->show_in_search_cb, show_in_search_val);
+  if (!frogr_check_button_get_inconsistent (self->send_location_cb))
+    frogr_check_button_set_active (self->send_location_cb, send_location_val);
+  if (!frogr_check_button_get_inconsistent (self->replace_date_posted_cb))
+    frogr_check_button_set_active (self->replace_date_posted_cb, replace_date_posted_val);
 
   if (license_inconsistent)
     gtk_combo_box_set_active (GTK_COMBO_BOX (self->license_cb), FSP_LICENSE_LAST + 1);
@@ -838,35 +779,22 @@ _fill_dialog_with_data (FrogrDetailsDialog *self)
     gtk_combo_box_set_active (GTK_COMBO_BOX (self->license_cb), license_val + 1);
 
   if (content_type_val == FSP_CONTENT_TYPE_SCREENSHOT
-      && !gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->sshot_content_rb)))
-    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->sshot_content_rb), TRUE);
+      && !frogr_check_button_get_inconsistent (self->sshot_content_rb))
+    frogr_check_button_set_active (self->sshot_content_rb, TRUE);
   else if (content_type_val == FSP_CONTENT_TYPE_OTHER
-      && !gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->other_content_rb)))
-    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->other_content_rb), TRUE);
-  else if (!gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->photo_content_rb)))
-    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->photo_content_rb), TRUE);
+      && !frogr_check_button_get_inconsistent (self->other_content_rb))
+    frogr_check_button_set_active (self->other_content_rb, TRUE);
+  else if (!frogr_check_button_get_inconsistent (self->photo_content_rb))
+    frogr_check_button_set_active (self->photo_content_rb, TRUE);
 
   if (safety_level_val == FSP_SAFETY_LEVEL_MODERATE
-      && !gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->moderate_rb)))
-    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->moderate_rb), TRUE);
+      && !frogr_check_button_get_inconsistent (self->moderate_rb))
+    frogr_check_button_set_active (self->moderate_rb, TRUE);
   else if (safety_level_val == FSP_SAFETY_LEVEL_RESTRICTED
-      && !gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->restricted_rb)))
-    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->restricted_rb), TRUE);
-  else if (!gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->safe_rb)))
-    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->safe_rb), TRUE);
-
-  picture_widget = gtk_bin_get_child (GTK_BIN (self->picture_container));
-  if (picture_widget)
-    {
-      gtk_container_remove (GTK_CONTAINER (self->picture_container),
-                            picture_widget);
-    }
-
-  if (self->picture_button_handler_id)
-    {
-      g_signal_handler_disconnect (self->picture_button,
-                                   self->picture_button_handler_id);
-    }
+      && !frogr_check_button_get_inconsistent (self->restricted_rb))
+    frogr_check_button_set_active (self->restricted_rb, TRUE);
+  else if (!frogr_check_button_get_inconsistent (self->safe_rb))
+    frogr_check_button_set_active (self->safe_rb, TRUE);
 
   /* Update UI */
   _update_ui (self);
@@ -888,7 +816,7 @@ _validate_dialog_data (FrogrDetailsDialog *self)
   if (g_slist_length (self->pictures) <= 1)
     {
       g_autofree gchar *title =
-        g_strdup (gtk_entry_get_text (GTK_ENTRY (self->title_entry)));
+        g_strdup (frogr_entry_get_text (self->title_entry));
 
       if ((title == NULL) || g_str_equal (g_strstrip (title), ""))
         result = FALSE;
@@ -918,7 +846,7 @@ _save_data (FrogrDetailsDialog *self)
   gboolean result = FALSE;
 
   /* Save data */
-  title = g_strdup (gtk_entry_get_text (GTK_ENTRY (self->title_entry)));
+  title = g_strdup (frogr_entry_get_text (self->title_entry));
   title = g_strstrip (title);
 
   gtk_text_buffer_get_bounds (GTK_TEXT_BUFFER (self->text_buffer),
@@ -927,18 +855,18 @@ _save_data (FrogrDetailsDialog *self)
                                           &start, &end, FALSE);
   description = g_strstrip (description);
 
-  tags = g_strdup (gtk_entry_get_text (GTK_ENTRY (self->tags_entry)));
+  tags = g_strdup (frogr_entry_get_text (self->tags_entry));
   tags = g_strstrip (tags);
 
   is_public =
-    gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (self->public_rb));
+    frogr_check_button_get_active (self->public_rb);
 
   if (!is_public)
     {
       is_friend =
-        gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (self->friend_cb));
+        frogr_check_button_get_active (self->friend_cb);
       is_family =
-        gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (self->family_cb));
+        frogr_check_button_get_active (self->family_cb);
     }
   else
     {
@@ -948,27 +876,27 @@ _save_data (FrogrDetailsDialog *self)
     }
 
   show_in_search =
-    gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (self->show_in_search_cb));
+    frogr_check_button_get_active (self->show_in_search_cb);
   send_location =
-    gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (self->send_location_cb));
+    frogr_check_button_get_active (self->send_location_cb);
   replace_date_posted =
-    gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (self->replace_date_posted_cb));
+    frogr_check_button_get_active (self->replace_date_posted_cb);
 
   /* License type (values in the combo are shifted +1) */
   license = gtk_combo_box_get_active (GTK_COMBO_BOX (self->license_cb)) - 1;
 
   /* Content type */
-  if (gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (self->photo_content_rb)))
+  if (frogr_check_button_get_active (self->photo_content_rb))
     content_type = FSP_CONTENT_TYPE_PHOTO;
-  else if (gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (self->sshot_content_rb)))
+  else if (frogr_check_button_get_active (self->sshot_content_rb))
     content_type = FSP_CONTENT_TYPE_SCREENSHOT;
   else
     content_type = FSP_CONTENT_TYPE_OTHER;
 
   /* Safety level */
-  if (gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (self->safe_rb)))
+  if (frogr_check_button_get_active (self->safe_rb))
     safety_level = FSP_SAFETY_LEVEL_SAFE;
-  else if (gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (self->moderate_rb)))
+  else if (frogr_check_button_get_active (self->moderate_rb))
     safety_level = FSP_SAFETY_LEVEL_MODERATE;
   else
     safety_level = FSP_SAFETY_LEVEL_RESTRICTED;
@@ -998,30 +926,30 @@ _save_data (FrogrDetailsDialog *self)
           if (!g_str_equal (tags, "") || (n_pictures <= 1))
             frogr_picture_set_tags (picture, tags);
 
-          if (!gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->public_rb)))
+          if (!frogr_check_button_get_inconsistent (self->public_rb))
             frogr_picture_set_public (picture, is_public);
-          if (!gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->friend_cb)))
+          if (!frogr_check_button_get_inconsistent (self->friend_cb))
             frogr_picture_set_friend (picture, is_friend);
-          if (!gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->family_cb)))
+          if (!frogr_check_button_get_inconsistent (self->family_cb))
             frogr_picture_set_family (picture, is_family);
-          if (!gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->show_in_search_cb)))
+          if (!frogr_check_button_get_inconsistent (self->show_in_search_cb))
             frogr_picture_set_show_in_search (picture, show_in_search);
-          if (!gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->send_location_cb)))
+          if (!frogr_check_button_get_inconsistent (self->send_location_cb))
             frogr_picture_set_send_location (picture, send_location);
-          if (!gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->replace_date_posted_cb)))
+          if (!frogr_check_button_get_inconsistent (self->replace_date_posted_cb))
             frogr_picture_set_replace_date_posted (picture, replace_date_posted);
 
           if (license >= FSP_LICENSE_NONE && license < FSP_LICENSE_LAST)
             frogr_picture_set_license (picture, license);
 
-          if (!gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->photo_content_rb))
-              && !gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->sshot_content_rb))
-              && !gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->other_content_rb)))
+          if (!frogr_check_button_get_inconsistent (self->photo_content_rb)
+              && !frogr_check_button_get_inconsistent (self->sshot_content_rb)
+              && !frogr_check_button_get_inconsistent (self->other_content_rb))
             frogr_picture_set_content_type (picture, content_type);
 
-          if (!gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->safe_rb))
-              && !gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->moderate_rb))
-              && !gtk_toggle_button_get_inconsistent (GTK_TOGGLE_BUTTON (self->restricted_rb)))
+          if (!frogr_check_button_get_inconsistent (self->safe_rb)
+              && !frogr_check_button_get_inconsistent (self->moderate_rb)
+              && !frogr_check_button_get_inconsistent (self->restricted_rb))
             frogr_picture_set_safety_level (picture, safety_level);
 
           /* Everything went fine */
@@ -1048,33 +976,24 @@ _save_data (FrogrDetailsDialog *self)
 /* Event handlers */
 
 static void
-_on_radio_button_clicked (GtkButton *tbutton, gpointer data)
+_on_radio_button_toggled (GtkWidget *button, gpointer data)
 {
   FrogrDetailsDialog *self = NULL;
-  GtkWidget *button = NULL;
-  GSList *buttons = NULL;
   GSList *item = NULL;
 
-  g_return_if_fail (GTK_IS_RADIO_BUTTON (tbutton));
-
-  buttons = gtk_radio_button_get_group (GTK_RADIO_BUTTON (tbutton));
-
-  for (item = buttons; item; item = g_slist_next (item))
-    {
-      button = GTK_WIDGET (item->data);
-      gtk_toggle_button_set_inconsistent (GTK_TOGGLE_BUTTON (button), FALSE);
-    }
+  for (item = frogr_radio_button_get_group (button); item; item = g_slist_next (item))
+    frogr_check_button_set_inconsistent (GTK_WIDGET (item->data), FALSE);
 
   self = FROGR_DETAILS_DIALOG (data);
   _update_ui (self);
 }
 
 static void
-_on_toggle_button_toggled (GtkToggleButton *tbutton, gpointer data)
+_on_toggle_button_toggled (GtkWidget *button, gpointer data)
 {
   FrogrDetailsDialog *self = FROGR_DETAILS_DIALOG (data);
   /* Reset consistence and update UI */
-  gtk_toggle_button_set_inconsistent (tbutton, FALSE);
+  frogr_check_button_set_inconsistent (button, FALSE);
   _update_ui (self);
 }
 
@@ -1094,7 +1013,7 @@ _dialog_response_cb (FrogrDialog *dialog, gint response, gpointer data)
   if (response == FROGR_RESPONSE_ACCEPT && _save_data (self) == FALSE)
     return;
 
-  gtk_widget_destroy (GTK_WIDGET (self));
+  frogr_window_destroy (GTK_WINDOW (self));
 
   /* Ensure pictures are reordered on OK */
   if (response == FROGR_RESPONSE_ACCEPT)
@@ -1193,7 +1112,6 @@ static void
 frogr_details_dialog_init (FrogrDetailsDialog *self)
 {
   self->pictures = NULL;
-  self->picture_button_handler_id = 0;
   self->reference_description = NULL;
 
   _create_widgets (self);

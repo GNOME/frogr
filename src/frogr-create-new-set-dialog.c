@@ -20,6 +20,7 @@
 
 #include "frogr-create-new-set-dialog.h"
 
+#include "frogr-gtk-compat.h"
 #include "frogr-photoset.h"
 #include "frogr-controller.h"
 #include "frogr-model.h"
@@ -60,7 +61,7 @@ static void _set_pictures (FrogrCreateNewSetDialog *self, const GSList *pictures
 
 static void _set_photosets (FrogrCreateNewSetDialog *self, const GSList *photosets);
 
-static void _on_button_toggled (GtkToggleButton *button, gpointer data);
+static void _on_button_toggled (GtkWidget *button, gpointer data);
 
 static gboolean _validate_dialog_data (FrogrCreateNewSetDialog *self);
 
@@ -89,15 +90,15 @@ _set_photosets (FrogrCreateNewSetDialog *self, const GSList *photosets)
 }
 
 static void
-_on_button_toggled (GtkToggleButton *button, gpointer data)
+_on_button_toggled (GtkWidget *button, gpointer data)
 {
   FrogrCreateNewSetDialog *self = NULL;
   gboolean active = FALSE;
 
   self = FROGR_CREATE_NEW_SET_DIALOG (data);
-  active = gtk_toggle_button_get_active (button);
+  active = frogr_check_button_get_active (button);
 
-  if (GTK_WIDGET (button) == self->copy_to_pictures_cb)
+  if (button == self->copy_to_pictures_cb)
     self->copy_to_pictures = active;
 }
 
@@ -108,7 +109,7 @@ _validate_dialog_data (FrogrCreateNewSetDialog *self)
   gboolean result = TRUE;
 
   /* Validate set's title */
-  title = g_strdup (gtk_entry_get_text (GTK_ENTRY (self->title_entry)));
+  title = g_strdup (frogr_entry_get_text (self->title_entry));
   if ((title == NULL) || g_str_equal (g_strstrip (title), ""))
     result = FALSE;
 
@@ -125,7 +126,7 @@ _save_data (FrogrCreateNewSetDialog *self)
   gboolean result = FALSE;
 
   /* Save data */
-  title = g_strdup (gtk_entry_get_text (GTK_ENTRY (self->title_entry)));
+  title = g_strdup (frogr_entry_get_text (self->title_entry));
   title = g_strstrip (title);
 
   gtk_text_buffer_get_bounds (GTK_TEXT_BUFFER (self->description_buffer),
@@ -191,7 +192,7 @@ _dialog_response_cb (FrogrDialog *dialog, gint response, gpointer data)
     return;
 
   /* Destroy the dialog */
-  gtk_widget_destroy (GTK_WIDGET (dialog));
+  frogr_window_destroy (GTK_WINDOW (dialog));
 }
 
 static void
@@ -303,59 +304,45 @@ frogr_create_new_set_dialog_init (FrogrCreateNewSetDialog *self)
 
   vbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
   gtk_widget_set_margin_bottom (vbox, 12);
-  gtk_widget_show (vbox);
 
   grid = gtk_grid_new ();
   gtk_grid_set_row_spacing (GTK_GRID (grid), 6);
   gtk_grid_set_column_spacing (GTK_GRID (grid), 12);
-  gtk_box_pack_start (GTK_BOX (vbox), grid, TRUE, TRUE, 0);
-  gtk_widget_show (grid);
+  frogr_box_pack_start (GTK_BOX (vbox), grid, TRUE, TRUE, 0);
 
   widget = gtk_label_new (_("Title:"));
   gtk_widget_set_halign (GTK_WIDGET (widget), GTK_ALIGN_END);
-  gtk_grid_attach (GTK_GRID (grid), widget, 0, 0, 1, 1);
-  gtk_widget_show (widget);
+  frogr_grid_attach (GTK_GRID (grid), widget, 0, 0, 1, 1);
 
   widget = gtk_entry_new ();
   gtk_widget_set_hexpand (GTK_WIDGET (widget), TRUE);
-  gtk_grid_attach (GTK_GRID (grid), widget, 1, 0, 1, 1);
+  frogr_grid_attach (GTK_GRID (grid), widget, 1, 0, 1, 1);
   self->title_entry = widget;
-  gtk_widget_show (widget);
 
   widget = gtk_label_new (_("Description:"));
   gtk_widget_set_halign (GTK_WIDGET (widget), GTK_ALIGN_END);
   gtk_widget_set_valign (GTK_WIDGET (widget), GTK_ALIGN_START);
-  gtk_grid_attach (GTK_GRID (grid), widget, 0, 1, 1, 1);
-  gtk_widget_show (widget);
+  frogr_grid_attach (GTK_GRID (grid), widget, 0, 1, 1, 1);
 
   widget = gtk_text_view_new ();
-  scroller = gtk_scrolled_window_new (NULL, NULL);
-  gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scroller),
-                                  GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
-  gtk_scrolled_window_set_shadow_type (GTK_SCROLLED_WINDOW (scroller),
-                                       GTK_SHADOW_ETCHED_IN);
-  gtk_container_add (GTK_CONTAINER (scroller), widget);
-  gtk_widget_show (widget);
+  scroller = frogr_scrolled_window_new (widget, TRUE);
 
   gtk_text_view_set_accepts_tab (GTK_TEXT_VIEW (widget), FALSE);
   gtk_text_view_set_wrap_mode (GTK_TEXT_VIEW (widget), GTK_WRAP_WORD);
   gtk_widget_set_hexpand (GTK_WIDGET (scroller), TRUE);
   gtk_widget_set_vexpand (GTK_WIDGET (scroller), TRUE);
-  gtk_grid_attach (GTK_GRID (grid), scroller, 1, 1, 1, 1);
-  gtk_widget_show (scroller);
+  frogr_grid_attach (GTK_GRID (grid), scroller, 1, 1, 1, 1);
 
   self->description_buffer = gtk_text_view_get_buffer (GTK_TEXT_VIEW (widget));
   self->description_tv = widget;
 
   widget = gtk_check_button_new_with_mnemonic (_("Fill Pictures Details with Title and Description"));
   gtk_widget_set_hexpand (GTK_WIDGET (widget), TRUE);
-  gtk_grid_attach (GTK_GRID (grid), widget, 1, 2, 1, 1);
-  gtk_widget_show (widget);
+  frogr_grid_attach (GTK_GRID (grid), widget, 1, 2, 1, 1);
   self->copy_to_pictures_cb = widget;
 
   content_area = frogr_dialog_get_content_area (FROGR_DIALOG (self));
-  gtk_container_add (GTK_CONTAINER (content_area), vbox);
-  gtk_widget_show (content_area);
+  frogr_box_append (GTK_BOX (content_area), vbox);
 
   g_signal_connect (G_OBJECT (self->copy_to_pictures_cb), "toggled",
                     G_CALLBACK (_on_button_toggled),
@@ -389,5 +376,5 @@ frogr_create_new_set_dialog_show (GtkWindow *parent,
   g_signal_connect (G_OBJECT (dialog), "response",
                     G_CALLBACK (_dialog_response_cb), NULL);
 
-  gtk_widget_show (dialog);
+  gtk_window_present (GTK_WINDOW (dialog));
 }

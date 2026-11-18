@@ -50,14 +50,73 @@ typedef void (*FrogrShortcutFunc) (GtkWidget *widget, gpointer data);
    in GTK 4, so there is no need to show them explicitly with GTK 3 */
 void frogr_box_append (GtkBox *box, GtkWidget *child);
 
+void frogr_box_pack_start (GtkBox *box, GtkWidget *child, gboolean expand, gboolean fill, guint padding);
+
+void frogr_grid_attach (GtkGrid *grid, GtkWidget *child, gint left, gint top, gint width, gint height);
+
+void frogr_notebook_append_page (GtkNotebook *notebook, GtkWidget *child, GtkWidget *tab_label);
+
+void frogr_header_bar_pack_start (GtkHeaderBar *header_bar, GtkWidget *child);
+
+void frogr_header_bar_pack_end (GtkHeaderBar *header_bar, GtkWidget *child);
+
+void frogr_header_bar_set_title_widget (GtkHeaderBar *header_bar, GtkWidget *title_widget);
+
 void frogr_window_set_child (GtkWindow *window, GtkWidget *child);
+
+void frogr_frame_set_child (GtkFrame *frame, GtkWidget *child);
+
+GtkWidget *frogr_frame_get_child (GtkFrame *frame);
+
+void frogr_button_set_child (GtkButton *button, GtkWidget *child);
+
+GtkWidget *frogr_scrolled_window_new (GtkWidget *child, gboolean has_frame);
 
 /* Widgets */
 void frogr_widget_add_css_class (GtkWidget *widget, const gchar *css_class);
 
 void frogr_widget_class_set_dialog_role (GtkWidgetClass *widget_class);
 
+GtkWidget *frogr_button_new_from_icon_name (const gchar *icon_name);
+
+GtkWidget *frogr_button_new_with_icon_and_label (const gchar *icon_name, const gchar *label);
+
+void frogr_button_set_flat (GtkButton *button);
+
+void frogr_menu_button_set_icon_name (GtkMenuButton *menu_button, const gchar *icon_name);
+
+void frogr_image_set_from_pixbuf (GtkImage *image, GdkPixbuf *pixbuf);
+
+void frogr_label_set_wrap (GtkLabel *label, gboolean wrap);
+
+/* Check and radio buttons (toggle buttons in GTK 3, but not in GTK 4) */
+GtkWidget *frogr_radio_button_new_with_mnemonic (GtkWidget *group_member, const gchar *mnemonic);
+
+GSList *frogr_radio_button_get_group (GtkWidget *radio_button);
+
+gboolean frogr_check_button_get_active (GtkWidget *button);
+
+void frogr_check_button_set_active (GtkWidget *button, gboolean active);
+
+gboolean frogr_check_button_get_inconsistent (GtkWidget *button);
+
+void frogr_check_button_set_inconsistent (GtkWidget *button, gboolean inconsistent);
+
+/* Entries */
+const gchar *frogr_entry_get_text (GtkWidget *entry);
+
+void frogr_entry_set_text (GtkWidget *entry, const gchar *text);
+
+void frogr_entry_set_width_chars (GtkWidget *entry, gint n_chars);
+
+void frogr_entry_connect_insert_text (GtkWidget *entry, GCallback callback, gpointer data);
+
+/* Icons */
+void frogr_icon_theme_add_search_path (const gchar *path);
+
 /* Windows */
+void frogr_window_destroy (GtkWindow *window);
+
 GtkWidget *frogr_header_bar_new_for_window (GtkWindow *window, gboolean show_window_buttons);
 
 void frogr_window_set_default_widget (GtkWindow *window, GtkWidget *widget);

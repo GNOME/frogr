@@ -22,6 +22,7 @@
 
 #include "frogr-controller.h"
 #include "frogr-group.h"
+#include "frogr-gtk-compat.h"
 #include "frogr-model.h"
 #include "frogr-picture.h"
 
@@ -407,7 +408,7 @@ _dialog_response_cb (FrogrDialog *dialog, gint response, gpointer data)
     }
 
   /* Destroy the dialog */
-  gtk_widget_destroy (GTK_WIDGET (dialog));
+  frogr_window_destroy (GTK_WINDOW (dialog));
 }
 
 static void
@@ -523,18 +524,9 @@ frogr_add_to_group_dialog_init (FrogrAddToGroupDialog *self)
 
   vbox = frogr_dialog_get_content_area (FROGR_DIALOG (self));
 
-  widget = gtk_scrolled_window_new (NULL, NULL);
-  gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (widget),
-                                  GTK_POLICY_AUTOMATIC,
-                                  GTK_POLICY_AUTOMATIC);
-  gtk_scrolled_window_set_shadow_type (GTK_SCROLLED_WINDOW (widget),
-                                       GTK_SHADOW_ETCHED_IN);
-  gtk_box_pack_start (GTK_BOX (vbox), widget, TRUE, TRUE, 6);
-  gtk_widget_show (widget);
-
   self->treeview = _create_tree_view (self);
-  gtk_container_add (GTK_CONTAINER (widget), self->treeview);
-  gtk_widget_show (self->treeview);
+  widget = frogr_scrolled_window_new (self->treeview, TRUE);
+  frogr_box_pack_start (GTK_BOX (vbox), widget, TRUE, TRUE, 6);
 
   self->treemodel =
     GTK_TREE_MODEL (gtk_list_store_new (4, G_TYPE_BOOLEAN,
@@ -583,5 +575,5 @@ frogr_add_to_group_dialog_show (GtkWindow *parent,
   _populate_treemodel_with_groups (self);
   _fill_dialog_with_data (self);
 
-  gtk_widget_show (GTK_WIDGET (self));
+  gtk_window_present (GTK_WINDOW (self));
 }

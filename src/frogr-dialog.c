@@ -81,9 +81,9 @@ _place_button (FrogrDialog *self, GtkWidget *button)
     {
       /* Cancel buttons go on the left, like with GtkDialog */
       if (response == FROGR_RESPONSE_CANCEL)
-        gtk_header_bar_pack_start (GTK_HEADER_BAR (priv->header_bar), button);
+        frogr_header_bar_pack_start (GTK_HEADER_BAR (priv->header_bar), button);
       else
-        gtk_header_bar_pack_end (GTK_HEADER_BAR (priv->header_bar), button);
+        frogr_header_bar_pack_end (GTK_HEADER_BAR (priv->header_bar), button);
       gtk_widget_set_visible (button, TRUE);
     }
   else

@@ -23,6 +23,7 @@
 #include "frogr-config.h"
 #include "frogr-controller.h"
 #include "frogr-global-defs.h"
+#include "frogr-gtk-compat.h"
 #include "frogr-live-entry.h"
 #include "frogr-main-view.h"
 #include "frogr-model.h"
@@ -75,7 +76,7 @@ _dialog_response_cb (FrogrDialog *dialog, gint response, gpointer data)
       self = FROGR_ADD_TAGS_DIALOG (dialog);
 
       /* Update pictures data */
-      tags = g_strdup (gtk_entry_get_text (GTK_ENTRY (self->entry)));
+      tags = g_strdup (frogr_entry_get_text (self->entry));
       tags = g_strstrip (tags);
 
       /* Check if there's something to add */
@@ -101,7 +102,7 @@ _dialog_response_cb (FrogrDialog *dialog, gint response, gpointer data)
     }
 
   /* Destroy the dialog */
-  gtk_widget_destroy (GTK_WIDGET (dialog));
+  frogr_window_destroy (GTK_WINDOW (dialog));
 }
 
 static void
@@ -189,20 +190,17 @@ frogr_add_tags_dialog_init (FrogrAddTagsDialog *self)
   content_area = frogr_dialog_get_content_area (FROGR_DIALOG (self));
   vbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
   gtk_widget_set_margin_bottom (vbox, 6);
-  gtk_widget_show (vbox);
 
   label = gtk_label_new (_("Enter a spaces separated list of tags:"));
   gtk_widget_set_halign (label, GTK_ALIGN_START);
-  gtk_box_pack_start (GTK_BOX (vbox), label, FALSE, FALSE, 0);
-  gtk_widget_show (label);
+  frogr_box_append (GTK_BOX (vbox), label);
 
   self->entry = frogr_live_entry_new ();
-  gtk_box_pack_start (GTK_BOX (vbox), self->entry, FALSE, FALSE, 0);
-  gtk_widget_show (self->entry);
+  frogr_box_append (GTK_BOX (vbox), self->entry);
 
   gtk_widget_set_size_request (GTK_WIDGET (self), 300, -1);
 
-  gtk_container_add (GTK_CONTAINER (content_area), vbox);
+  frogr_box_append (GTK_BOX (content_area), vbox);
 
   g_signal_connect (G_OBJECT (self), "response",
                     G_CALLBACK (_dialog_response_cb), NULL);
@@ -235,5 +233,5 @@ frogr_add_tags_dialog_show (GtkWindow *parent, const GSList *pictures, const GSL
       frogr_live_entry_set_auto_completion (FROGR_LIVE_ENTRY (dialog->entry), tags);
     }
 
-  gtk_widget_show (GTK_WIDGET (new));
+  gtk_window_present (GTK_WINDOW (new));
 }

@@ -22,6 +22,7 @@
 
 #include "frogr-controller.h"
 #include "frogr-dialog.h"
+#include "frogr-gtk-compat.h"
 #include "frogr-dialogs.h"
 #include "frogr-global-defs.h"
 #include "frogr-util.h"
@@ -95,27 +96,22 @@ _build_verification_code_entry_widget (GtkWidget *dialog)
     {
       entry = gtk_entry_new ();
       gtk_entry_set_max_length (GTK_ENTRY (entry), 3);
-      gtk_entry_set_width_chars (GTK_ENTRY (entry), 3);
+      frogr_entry_set_width_chars (entry, 3);
       gtk_entry_set_alignment (GTK_ENTRY (entry), 0.5);
-      gtk_box_pack_start (GTK_BOX (hbox), entry, TRUE, FALSE, 6);
-      gtk_widget_show (entry);
+      frogr_box_pack_start (GTK_BOX (hbox), entry, TRUE, FALSE, 6);
 
       entry_key = g_strdup_printf ("vercode-%d", i + 1);
       g_object_set_data (G_OBJECT (dialog), entry_key, entry);
       g_free (entry_key);
 
-      g_signal_connect (G_OBJECT (entry), "insert-text",
-                    G_CALLBACK (_code_entry_text_inserted_cb),
-                    NULL);
+      frogr_entry_connect_insert_text (entry, G_CALLBACK (_code_entry_text_inserted_cb), NULL);
       if (i < 2)
         {
           separator = gtk_separator_new (GTK_ORIENTATION_HORIZONTAL);
-          gtk_box_pack_start (GTK_BOX (hbox), separator, TRUE, TRUE, 0);
-          gtk_widget_show (separator);
+          frogr_box_pack_start (GTK_BOX (hbox), separator, TRUE, TRUE, 0);
         }
     }
 
-  gtk_widget_show (hbox);
   return hbox;
 }
 
@@ -138,21 +134,17 @@ _ask_for_auth_confirmation (GtkWindow *parent)
   content_area = frogr_dialog_get_content_area (FROGR_DIALOG (dialog));
   vbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
   gtk_widget_set_margin_bottom (vbox, 6);
-  gtk_widget_show (vbox);
 
   /* Description label */
   label = gtk_label_new (_("Enter verification code:"));
   gtk_widget_set_halign (label, GTK_ALIGN_START);
-  gtk_box_pack_start (GTK_BOX (vbox), label, FALSE, FALSE, 0);
-  gtk_widget_show (label);
+  frogr_box_append (GTK_BOX (vbox), label);
 
   /* Entry widgets for the verification code */
   ver_code_entry = _build_verification_code_entry_widget (dialog);
-  gtk_box_pack_start (GTK_BOX (vbox), ver_code_entry, FALSE, FALSE, 0);
-  gtk_widget_show (ver_code_entry);
+  frogr_box_append (GTK_BOX (vbox), ver_code_entry);
 
-  gtk_widget_show (content_area);
-  gtk_container_add (GTK_CONTAINER (content_area), vbox);
+  frogr_box_append (GTK_BOX (content_area), vbox);
 
   g_signal_connect (G_OBJECT (dialog), "response",
                     G_CALLBACK (_ask_for_auth_confirmation_response_cb), NULL);
@@ -160,7 +152,7 @@ _ask_for_auth_confirmation (GtkWindow *parent)
   frogr_dialog_set_default_response (FROGR_DIALOG (dialog), FROGR_RESPONSE_CLOSE);
 
   gtk_window_set_default_size (GTK_WINDOW (dialog), 200, -1);
-  gtk_widget_show (dialog);
+  gtk_window_present (GTK_WINDOW (dialog));
 }
 
 static const gchar*
@@ -170,7 +162,7 @@ _get_entry_code_for_dialog (FrogrDialog *dialog, const gchar *entry_key)
   if (entry == NULL)
     return NULL;
 
-  return gtk_entry_get_text (GTK_ENTRY (entry));
+  return frogr_entry_get_text (entry);
 }
 
 static void
@@ -202,7 +194,7 @@ _ask_for_auth_confirmation_response_cb (FrogrDialog *dialog, gint response, gpoi
     }
 
   if (response != FROGR_RESPONSE_CLOSE || valid)
-    gtk_widget_destroy (GTK_WIDGET (dialog));
+    frogr_window_destroy (GTK_WINDOW (dialog));
 }
 
 /* Public API */

@@ -29,6 +29,7 @@
 #include "frogr-dialog.h"
 #include "frogr-dialogs.h"
 #include "frogr-global-defs.h"
+#include "frogr-gtk-compat.h"
 #include "frogr-model.h"
 #include "frogr-picture.h"
 #include "frogr-picture-grid.h"
@@ -40,7 +41,6 @@
 #include <glib/gi18n.h>
 
 /* Paths relative to the icons dir */
-#define ICON_PATH_FORMAT_STRING "%s/hicolor/%s/apps/" APP_ID ".png"
 
 #define MENU_BUTTON_ICON "open-menu-symbolic"
 
@@ -248,10 +248,6 @@ static void _update_ui (FrogrMainView *self);
 
 /* Private API */
 
-static  const gchar *icon_sizes[] = {
-  "128x128", "64x64", "48x48", "32x32", "24x24", "16x16"
-};
-
 static GActionEntry app_entries[] = {
   { ACTION_AUTHORIZE, _on_menu_item_activated, NULL, NULL, NULL },
   { ACTION_LOGIN_AS, _on_radio_menu_item_activated, "s", "''", _on_radio_menu_item_changed },
@@ -290,25 +286,14 @@ _initialize_ui (FrogrMainView *self)
   GtkWidget *progress_vbox;
   GtkWidget *progress_bar;
   GMenuModel *ctxt_menu_model;
-  const gchar *icons_path = NULL;
   gchar *full_path = NULL;
-  GList *icons = NULL;
   GAction *action = NULL;
   GVariant *action_parameter = NULL;
-  size_t i = 0;
 
-  /* Provide a default icon list in several sizes */
-
-  icons_path = frogr_util_get_icons_dir ();
-  for (i = 0; i < G_N_ELEMENTS (icon_sizes); ++i)
-    {
-      full_path = g_strdup_printf (ICON_PATH_FORMAT_STRING, icons_path, icon_sizes[i]);
-      icons = g_list_prepend (icons, gdk_pixbuf_new_from_file (full_path, NULL));
-      g_free (full_path);
-    }
-
-  gtk_window_set_default_icon_list (icons);
-  g_list_free_full (icons, g_object_unref);
+  /* Make sure frogr's icons are found, even if not installed in a
+     standard location, and use them for all the windows */
+  frogr_icon_theme_add_search_path (frogr_util_get_icons_dir ());
+  gtk_window_set_default_icon_name (APP_ID);
 
   /* Get widgets from GtkBuilder */
   builder = gtk_builder_new ();
@@ -319,7 +304,7 @@ _initialize_ui (FrogrMainView *self)
   g_free (full_path);
 
   main_vbox = GTK_WIDGET (gtk_builder_get_object (builder, "main_window_vbox"));
-  gtk_container_add (GTK_CONTAINER (self), main_vbox);
+  frogr_window_set_child (GTK_WINDOW (self), main_vbox);
 
   /* Load app menu entries */
   self->gtk_app = gtk_window_get_application (GTK_WINDOW (self));
@@ -329,11 +314,9 @@ _initialize_ui (FrogrMainView *self)
 #if USE_HEADER_BAR
   /* Header_Bar and main vertical box below*/
   _initialize_header_bar (self);
-  gtk_window_set_titlebar (GTK_WINDOW (self), self->header_bar);
 #else
   /* Menu bar and Toolbar */
   _initialize_menubar_and_toolbar (self);
-  gtk_window_set_hide_titlebar_when_maximized (GTK_WINDOW (self), TRUE);
 #endif
 
   self->main_stack = GTK_WIDGET (gtk_builder_get_object (builder, "main_stack"));
@@ -341,7 +324,7 @@ _initialize_ui (FrogrMainView *self)
 
   picture_grid = frogr_picture_grid_new ();
   gtk_stack_add_named (GTK_STACK (self->main_stack), picture_grid, "pictures");
-  gtk_widget_show (picture_grid);
+  gtk_widget_set_visible (picture_grid, TRUE);
   self->picture_grid = picture_grid;
 
   status_bar = GTK_WIDGET (gtk_builder_get_object (builder, "status_bar"));
@@ -393,7 +376,7 @@ _initialize_ui (FrogrMainView *self)
 
   self->progress_label = gtk_label_new (NULL);
   gtk_label_set_use_markup (GTK_LABEL (self->progress_label), TRUE);
-  gtk_label_set_line_wrap (GTK_LABEL (self->progress_label), TRUE);
+  frogr_label_set_wrap (GTK_LABEL (self->progress_label), TRUE);
   frogr_box_append (GTK_BOX (progress_vbox), self->progress_label);
 
   progress_bar = gtk_progress_bar_new ();
@@ -438,8 +421,6 @@ _initialize_ui (FrogrMainView *self)
   g_idle_add ((GSourceFunc) _maybe_show_auth_dialog_on_idle, self);
 
   _populate_accounts_submenu (self);
-
-  gtk_widget_show (GTK_WIDGET (self));
 }
 
 #if USE_HEADER_BAR
@@ -513,26 +494,25 @@ static void _initialize_header_bar (FrogrMainView *self)
   GtkWidget *title_box = NULL;
   g_autofree gchar *full_path = NULL;
 
-  self->header_bar = gtk_header_bar_new ();
+  self->header_bar = frogr_header_bar_new_for_window (GTK_WINDOW (self), TRUE);
 
   /* Custom title, to show the project's directory below its name */
   title_box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
   gtk_widget_set_valign (title_box, GTK_ALIGN_CENTER);
   self->title_label = gtk_label_new (NULL);
   gtk_label_set_ellipsize (GTK_LABEL (self->title_label), PANGO_ELLIPSIZE_END);
-  gtk_style_context_add_class (gtk_widget_get_style_context (self->title_label), "title");
-  gtk_box_pack_start (GTK_BOX (title_box), self->title_label, FALSE, FALSE, 0);
+  frogr_widget_add_css_class (self->title_label, "title");
+  frogr_box_append (GTK_BOX (title_box), self->title_label);
   self->subtitle_label = gtk_label_new (NULL);
   gtk_label_set_ellipsize (GTK_LABEL (self->subtitle_label), PANGO_ELLIPSIZE_START);
-  gtk_style_context_add_class (gtk_widget_get_style_context (self->subtitle_label), "subtitle");
-  gtk_style_context_add_class (gtk_widget_get_style_context (self->subtitle_label), "dim-label");
-  gtk_box_pack_start (GTK_BOX (title_box), self->subtitle_label, FALSE, FALSE, 0);
-  gtk_widget_show_all (title_box);
-  gtk_header_bar_set_custom_title (GTK_HEADER_BAR (self->header_bar), title_box);
+  frogr_widget_add_css_class (self->subtitle_label, "subtitle");
+  frogr_widget_add_css_class (self->subtitle_label, "dim-label");
+  frogr_box_append (GTK_BOX (title_box), self->subtitle_label);
+  frogr_header_bar_set_title_widget (GTK_HEADER_BAR (self->header_bar), title_box);
 
   /* Make sure that the toolbar is not visible when using hte header bar */
   toolbar = GTK_WIDGET (gtk_builder_get_object (self->builder, "toolbar"));
-  gtk_widget_hide (toolbar);
+  gtk_widget_set_visible (toolbar, FALSE);
 
   /* First create the left side buttons */
 
@@ -556,21 +536,14 @@ static void _initialize_header_bar (FrogrMainView *self)
   /* We add the menu button separately */
 
   header_item = gtk_menu_button_new ();
-  gtk_button_set_image (GTK_BUTTON (header_item),
-                        gtk_image_new_from_icon_name (MENU_BUTTON_ICON, GTK_ICON_SIZE_MENU));
+  frogr_menu_button_set_icon_name (GTK_MENU_BUTTON (header_item), MENU_BUTTON_ICON);
   gtk_widget_set_tooltip_text (header_item, _("Main Menu"));
   gtk_menu_button_set_menu_model (GTK_MENU_BUTTON (header_item), self->menu_model);
-  gtk_widget_show (header_item);
-  gtk_header_bar_pack_end (GTK_HEADER_BAR (self->header_bar), header_item);
+  frogr_header_bar_pack_end (GTK_HEADER_BAR (self->header_bar), header_item);
 
   /* Save project item */
 
   _add_item_to_header_bar (self, HEADER_BAR_POSITION_END, "win.save-project", "document-save-symbolic", _("Save"), _("Save Current Project"), "<Primary>s");
-
-  /* Make the close button visible and show */
-
-  gtk_header_bar_set_show_close_button (GTK_HEADER_BAR (self->header_bar), TRUE);
-  gtk_widget_show (self->header_bar);
 }
 
 static void
@@ -579,18 +552,17 @@ _add_item_to_header_bar (FrogrMainView *self, HeaderBarItemPosition pos, const g
   GtkWidget *item = NULL;
   const gchar *accels[2] = { accel, NULL };
 
-  item = gtk_button_new_from_icon_name (icon_name, GTK_ICON_SIZE_MENU);
+  item = frogr_button_new_from_icon_name (icon_name);
   gtk_widget_set_tooltip_text (item, tooltip_text);
   gtk_actionable_set_action_name (GTK_ACTIONABLE (item), action_name);
 
   gtk_application_set_accels_for_action (self->gtk_app, action_name, accels);
 
   if (pos == HEADER_BAR_POSITION_START)
-    gtk_header_bar_pack_start (GTK_HEADER_BAR (self->header_bar), item);
+    frogr_header_bar_pack_start (GTK_HEADER_BAR (self->header_bar), item);
   else
-    gtk_header_bar_pack_end (GTK_HEADER_BAR (self->header_bar), item);
+    frogr_header_bar_pack_end (GTK_HEADER_BAR (self->header_bar), item);
 
-  gtk_widget_show (item);
 }
 
 #else /* !USE_HEADER_BAR */
@@ -614,16 +586,16 @@ static void _initialize_menubar_and_toolbar (FrogrMainView *self)
 
   /* Toolbar */
   toolbar = GTK_WIDGET (gtk_builder_get_object (self->builder, "toolbar"));
-  gtk_widget_show (toolbar);
+  gtk_widget_set_visible (toolbar, TRUE);
 
-  gtk_box_pack_start (GTK_BOX (toolbar), _create_toolbar_item ("win.open-project", "document-open", _("Open"), _("Open Existing Project")), FALSE, FALSE, 0);
-  gtk_box_pack_start (GTK_BOX (toolbar), _create_toolbar_item ("win.save-project", "document-save", _("Save"), _("Save Current Project")), FALSE, FALSE, 0);
-  gtk_box_pack_start (GTK_BOX (toolbar), gtk_separator_new (GTK_ORIENTATION_VERTICAL), FALSE, FALSE, 0);
-  gtk_box_pack_start (GTK_BOX (toolbar), _create_toolbar_item ("win.add-pictures", "list-add", _("Add"), _("Add")), FALSE, FALSE, 0);
-  gtk_box_pack_start (GTK_BOX (toolbar), _create_toolbar_item ("win.remove-pictures", "list-remove", _("Remove"), _("Remove")), FALSE, FALSE, 0);
-  gtk_box_pack_start (GTK_BOX (toolbar), gtk_separator_new (GTK_ORIENTATION_VERTICAL), FALSE, FALSE, 0);
-  gtk_box_pack_start (GTK_BOX (toolbar), _create_toolbar_item ("win.upload-all", "go-up", _("Upload"), _("Upload")), FALSE, FALSE, 0);
-  gtk_widget_show_all (toolbar);
+  frogr_box_pack_start (GTK_BOX (toolbar), _create_toolbar_item ("win.open-project", "document-open", _("Open"), _("Open Existing Project")), FALSE, FALSE, 0);
+  frogr_box_pack_start (GTK_BOX (toolbar), _create_toolbar_item ("win.save-project", "document-save", _("Save"), _("Save Current Project")), FALSE, FALSE, 0);
+  frogr_box_append (GTK_BOX (toolbar), gtk_separator_new (GTK_ORIENTATION_VERTICAL));
+  frogr_box_pack_start (GTK_BOX (toolbar), _create_toolbar_item ("win.add-pictures", "list-add", _("Add"), _("Add")), FALSE, FALSE, 0);
+  frogr_box_pack_start (GTK_BOX (toolbar), _create_toolbar_item ("win.remove-pictures", "list-remove", _("Remove"), _("Remove")), FALSE, FALSE, 0);
+  frogr_box_append (GTK_BOX (toolbar), gtk_separator_new (GTK_ORIENTATION_VERTICAL));
+  frogr_box_pack_start (GTK_BOX (toolbar), _create_toolbar_item ("win.upload-all", "go-up", _("Upload"), _("Upload")), FALSE, FALSE, 0);
+  gtk_widget_set_visible (toolbar, TRUE);
 }
 
 static GtkWidget *
@@ -631,10 +603,8 @@ _create_toolbar_item (const gchar *action_name, const gchar *icon_name, const gc
 {
   GtkWidget *item = NULL;
 
-  item = gtk_button_new_with_label (label);
-  gtk_button_set_image (GTK_BUTTON (item), gtk_image_new_from_icon_name (icon_name, GTK_ICON_SIZE_BUTTON));
-  gtk_button_set_always_show_image (GTK_BUTTON (item), TRUE);
-  gtk_button_set_relief (GTK_BUTTON (item), GTK_RELIEF_NONE);
+  item = frogr_button_new_with_icon_and_label (icon_name, label);
+  frogr_button_set_flat (GTK_BUTTON (item));
   gtk_widget_set_tooltip_text (item, tooltip_text);
   gtk_actionable_set_action_name (GTK_ACTIONABLE (item), action_name);
 
@@ -1332,7 +1302,7 @@ _progress_dialog_response (FrogrDialog *dialog,
 {
   FrogrMainView *self = FROGR_MAIN_VIEW (data);
   frogr_controller_cancel_ongoing_requests (self->controller);
-  gtk_widget_hide (self->progress_dialog);
+  gtk_widget_set_visible (self->progress_dialog, FALSE);
 }
 
 static void
@@ -1782,7 +1752,6 @@ frogr_main_view_show_progress (FrogrMainView *self, const gchar *title, const gc
   gtk_progress_bar_set_fraction (GTK_PROGRESS_BAR (self->progress_bar), 0.0);
   gtk_progress_bar_set_show_text (GTK_PROGRESS_BAR (self->progress_bar), FALSE);
 
-  gtk_widget_show (GTK_WIDGET (self->progress_dialog));
   gtk_window_present (GTK_WINDOW (self->progress_dialog));
 }
 
@@ -1837,7 +1806,7 @@ frogr_main_view_hide_progress (FrogrMainView *self)
 {
   g_return_if_fail(FROGR_IS_MAIN_VIEW (self));
   self->progress_is_showing = FALSE;
-  gtk_widget_hide (GTK_WIDGET (self->progress_dialog));
+  gtk_widget_set_visible (self->progress_dialog, FALSE);
 }
 
 void
