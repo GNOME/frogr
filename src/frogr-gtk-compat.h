@@ -77,6 +77,8 @@ void frogr_widget_add_css_class (GtkWidget *widget, const gchar *css_class);
 
 void frogr_widget_class_set_dialog_role (GtkWidgetClass *widget_class);
 
+GtkWidget *frogr_image_new_from_icon_name (const gchar *icon_name);
+
 GtkWidget *frogr_button_new_from_icon_name (const gchar *icon_name);
 
 GtkWidget *frogr_button_new_with_icon_and_label (const gchar *icon_name, const gchar *label);

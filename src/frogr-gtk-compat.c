@@ -195,6 +195,12 @@ frogr_widget_class_set_dialog_role (GtkWidgetClass *widget_class)
 }
 
 GtkWidget *
+frogr_image_new_from_icon_name (const gchar *icon_name)
+{
+  return gtk_image_new_from_icon_name (icon_name, GTK_ICON_SIZE_BUTTON);
+}
+
+GtkWidget *
 frogr_button_new_from_icon_name (const gchar *icon_name)
 {
   return gtk_button_new_from_icon_name (icon_name, GTK_ICON_SIZE_BUTTON);
