@@ -21,13 +21,9 @@
 #include "frogr-about-dialog.h"
 
 #include "frogr-global-defs.h"
-#include "frogr-util.h"
 
 #include <config.h>
 #include <glib/gi18n.h>
-
-/* Path relative to the icons dir */
-#define ABOUT_DIALOG_ICON "/hicolor/48x48/apps/" APP_ID ".png"
 
 static const gchar *authors[] = {
   "Mario Sanchez Prada <msanchez@gnome.org>",
@@ -47,18 +43,13 @@ static const gchar *website = "http://wiki.gnome.org/Apps/Frogr";
 void
 frogr_about_dialog_show (GtkWindow *parent)
 {
-  g_autoptr(GdkPixbuf) logo = NULL;
   g_autofree gchar *version = NULL;
-  g_autofree gchar *icon_full_path = NULL;
 
-  icon_full_path = g_strdup_printf ("%s/" ABOUT_DIALOG_ICON,
-				    frogr_util_get_icons_dir ());
-  logo = gdk_pixbuf_new_from_file (icon_full_path, NULL);
   version = g_strdup_printf ("%s~unreleased", PACKAGE_VERSION);
 
   /* Show about dialog */
   gtk_show_about_dialog (GTK_WINDOW (parent),
-                         "name", PACKAGE_NAME,
+                         "program-name", PACKAGE_NAME,
                          "authors", authors,
                          "artists", artists,
                          "comments", _(appdescr),
@@ -66,7 +57,7 @@ frogr_about_dialog_show (GtkWindow *parent)
                          "license-type", GTK_LICENSE_GPL_3_0,
                          "version", version,
                          "website", website,
-                         "logo", logo,
+                         "logo-icon-name", APP_ID,
                          "translator-credits", _("translator-credits"),
                          "modal", TRUE,
                          NULL);
