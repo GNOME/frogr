@@ -487,8 +487,6 @@ _create_main_layout (FrogrMainView *self)
   return main_vbox;
 }
 
-#if USE_HEADER_BAR
-
 /* This function was taken from gtkapplication.c, from gtk+, licensed
  * under the GNU Lesser General Public License Version 2+ */
 static void
@@ -550,6 +548,8 @@ extract_accels_from_menu (GMenuModel     *model,
       g_object_unref (iter);
     }
 }
+
+#if USE_HEADER_BAR
 
 static void _initialize_header_bar (FrogrMainView *self)
 {
@@ -640,6 +640,7 @@ static void _initialize_menubar_and_toolbar (FrogrMainView *self)
                                    self);
 
   self->menu_model = G_MENU_MODEL (gtk_builder_get_object (self->builder, "menu-bar"));
+  extract_accels_from_menu (self->menu_model, self->gtk_app);
   gtk_application_set_menubar (gtk_window_get_application (GTK_WINDOW (self)), self->menu_model);
   gtk_application_window_set_show_menubar (GTK_APPLICATION_WINDOW (self), TRUE);
 
