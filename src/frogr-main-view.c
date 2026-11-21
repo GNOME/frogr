@@ -162,9 +162,7 @@ static void _quit_application (FrogrMainView *self);
 
 static void _populate_accounts_submenu (FrogrMainView *self);
 
-static gboolean _on_main_view_delete_event (GtkWidget *widget,
-                                            GdkEvent *event,
-                                            gpointer self);
+static gboolean _on_main_view_close_request (GtkWindow *window, gpointer data);
 
 static gchar *_get_tooltip_for_picture (FrogrPicture *picture, gpointer data);
 
@@ -378,9 +376,7 @@ _initialize_ui (FrogrMainView *self)
   gtk_window_set_default_size (GTK_WINDOW (self), MINIMUM_WINDOW_WIDTH, MINIMUM_WINDOW_HEIGHT);
 
   /* Connect signals */
-  g_signal_connect (G_OBJECT (self), "delete-event",
-                    G_CALLBACK (_on_main_view_delete_event),
-                    self);
+  frogr_window_connect_close_request (GTK_WINDOW (self), _on_main_view_close_request, NULL);
 
   g_signal_connect (G_OBJECT (self->picture_grid), "selection-changed",
                     G_CALLBACK (_on_picture_grid_selection_changed),
@@ -968,11 +964,9 @@ _populate_accounts_submenu (FrogrMainView *self)
 }
 
 static gboolean
-_on_main_view_delete_event (GtkWidget *widget,
-                            GdkEvent *event,
-                            gpointer self)
+_on_main_view_close_request (GtkWindow *window, gpointer data)
 {
-  _quit_application (FROGR_MAIN_VIEW (self));
+  _quit_application (FROGR_MAIN_VIEW (window));
   return TRUE;
 }
 
