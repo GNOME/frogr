@@ -41,6 +41,14 @@ _callback_data_free (gpointer data, GClosure *closure)
   g_free (data);
 }
 
+
+static void
+_combo_box_changed_cb (GtkComboBox *combo_box, gpointer data)
+{
+  CallbackData *callback_data = data;
+  ((FrogrComboChangedFunc) callback_data->func) (GTK_WIDGET (combo_box), callback_data->data);
+}
+
 static void
 _sync_header_bar_title_cb (GtkWindow *window, GParamSpec *pspec, gpointer data)
 {
@@ -128,30 +136,12 @@ frogr_window_set_child (GtkWindow *window, GtkWidget *child)
 }
 
 void
-frogr_frame_set_child (GtkFrame *frame, GtkWidget *child)
-{
-  GtkWidget *old_child = gtk_bin_get_child (GTK_BIN (frame));
-
-  if (old_child)
-    gtk_container_remove (GTK_CONTAINER (frame), old_child);
-
-  if (child)
-    {
-      gtk_container_add (GTK_CONTAINER (frame), child);
-      gtk_widget_show (child);
-    }
-}
-
-GtkWidget *
-frogr_frame_get_child (GtkFrame *frame)
-{
-  return gtk_bin_get_child (GTK_BIN (frame));
-}
-
-void
 frogr_button_set_child (GtkButton *button, GtkWidget *child)
 {
   GtkWidget *old_child = gtk_bin_get_child (GTK_BIN (button));
+
+  if (old_child == child)
+    return;
 
   if (old_child)
     gtk_container_remove (GTK_CONTAINER (button), old_child);
@@ -163,10 +153,9 @@ frogr_button_set_child (GtkButton *button, GtkWidget *child)
 GtkWidget *
 frogr_scrolled_window_new (GtkWidget *child, gboolean has_frame)
 {
-  GtkWidget *scrolled_window = gtk_scrolled_window_new (NULL, NULL);
+  GtkWidget *scrolled_window = NULL;
 
-  gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scrolled_window),
-                                  GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
+  scrolled_window = gtk_scrolled_window_new (NULL, NULL);
   if (has_frame)
     gtk_scrolled_window_set_shadow_type (GTK_SCROLLED_WINDOW (scrolled_window), GTK_SHADOW_ETCHED_IN);
 
@@ -176,6 +165,8 @@ frogr_scrolled_window_new (GtkWidget *child, gboolean has_frame)
       gtk_widget_show (child);
     }
 
+  gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scrolled_window),
+                                  GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
   return scrolled_window;
 }
 
@@ -209,8 +200,9 @@ frogr_button_new_from_icon_name (const gchar *icon_name)
 GtkWidget *
 frogr_button_new_with_icon_and_label (const gchar *icon_name, const gchar *label)
 {
-  GtkWidget *button = gtk_button_new_with_label (label);
+  GtkWidget *button = NULL;
 
+  button = gtk_button_new_with_label (label);
   gtk_button_set_image (GTK_BUTTON (button), gtk_image_new_from_icon_name (icon_name, GTK_ICON_SIZE_BUTTON));
   gtk_button_set_always_show_image (GTK_BUTTON (button), TRUE);
 
@@ -280,6 +272,42 @@ void
 frogr_check_button_set_inconsistent (GtkWidget *button, gboolean inconsistent)
 {
   gtk_toggle_button_set_inconsistent (GTK_TOGGLE_BUTTON (button), inconsistent);
+}
+
+
+/* Combo boxes */
+
+GtkWidget *
+frogr_combo_new_with_strings (const gchar * const *strings)
+{
+  GtkWidget *combo = gtk_combo_box_text_new ();
+  gint i;
+
+  for (i = 0; strings[i]; i++)
+    gtk_combo_box_text_append_text (GTK_COMBO_BOX_TEXT (combo), strings[i]);
+
+  return combo;
+}
+
+gint
+frogr_combo_get_active (GtkWidget *combo)
+{
+  return gtk_combo_box_get_active (GTK_COMBO_BOX (combo));
+}
+
+void
+frogr_combo_set_active (GtkWidget *combo, gint index)
+{
+  gtk_combo_box_set_active (GTK_COMBO_BOX (combo), index);
+}
+
+void
+frogr_combo_connect_changed (GtkWidget *combo, FrogrComboChangedFunc func, gpointer data)
+{
+  g_signal_connect_data (combo, "changed",
+                         G_CALLBACK (_combo_box_changed_cb),
+                         _callback_data_new (G_CALLBACK (func), data),
+                         _callback_data_free, 0);
 }
 
 
@@ -355,6 +383,7 @@ frogr_window_set_default_widget (GtkWindow *window, GtkWidget *widget)
 void
 frogr_window_set_dialog_hints (GtkWindow *window)
 {
+  /* GTK 4 lets the compositor decide, based on being modal and transient */
   gtk_window_set_type_hint (window, GDK_WINDOW_TYPE_HINT_DIALOG);
   gtk_window_set_position (window, GTK_WIN_POS_CENTER_ON_PARENT);
 }

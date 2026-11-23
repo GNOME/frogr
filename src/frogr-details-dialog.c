@@ -152,6 +152,7 @@ _create_widgets (FrogrDetailsDialog *self)
   GtkWidget *widget = NULL;
   GtkWidget *grid = NULL;
   GtkWidget *scroller = NULL;
+  const gchar *translated_licenses[G_N_ELEMENTS (license_descriptions)];
   gchar *markup = NULL;
   gint i;
 
@@ -349,9 +350,11 @@ _create_widgets (FrogrDetailsDialog *self)
   gtk_widget_set_halign (widget, GTK_ALIGN_START);
   frogr_box_append (GTK_BOX (section_vbox), widget);
 
-  widget = gtk_combo_box_text_new ();
   for (i = 0; license_descriptions[i]; i++)
-    gtk_combo_box_text_insert (GTK_COMBO_BOX_TEXT (widget), i, NULL, _(license_descriptions[i]));
+    translated_licenses[i] = _(license_descriptions[i]);
+  translated_licenses[i] = NULL;
+
+  widget = frogr_combo_new_with_strings (translated_licenses);
 
   self->license_cb = widget;
 
@@ -774,9 +777,9 @@ _fill_dialog_with_data (FrogrDetailsDialog *self)
     frogr_check_button_set_active (self->replace_date_posted_cb, replace_date_posted_val);
 
   if (license_inconsistent)
-    gtk_combo_box_set_active (GTK_COMBO_BOX (self->license_cb), FSP_LICENSE_LAST + 1);
+    frogr_combo_set_active (self->license_cb, FSP_LICENSE_LAST + 1);
   else
-    gtk_combo_box_set_active (GTK_COMBO_BOX (self->license_cb), license_val + 1);
+    frogr_combo_set_active (self->license_cb, license_val + 1);
 
   if (content_type_val == FSP_CONTENT_TYPE_SCREENSHOT
       && !frogr_check_button_get_inconsistent (self->sshot_content_rb))
@@ -883,7 +886,7 @@ _save_data (FrogrDetailsDialog *self)
     frogr_check_button_get_active (self->replace_date_posted_cb);
 
   /* License type (values in the combo are shifted +1) */
-  license = gtk_combo_box_get_active (GTK_COMBO_BOX (self->license_cb)) - 1;
+  license = frogr_combo_get_active (self->license_cb) - 1;
 
   /* Content type */
   if (frogr_check_button_get_active (self->photo_content_rb))

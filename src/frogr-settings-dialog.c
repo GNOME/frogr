@@ -126,7 +126,7 @@ static void _update_ui (FrogrSettingsDialog *self);
 
 static void _on_button_toggled (GtkWidget *button, gpointer data);
 
-static void _on_combo_changed (GtkComboBox *combo_box, gpointer data);
+static void _on_combo_changed (GtkWidget *combo, gpointer data);
 
 static void _proxy_port_inserted_cb (GtkEditable *editable, gchar *new_text,
                                      gint new_text_length, gint *position,
@@ -178,6 +178,7 @@ _add_general_page (FrogrSettingsDialog *self, GtkNotebook *notebook)
   GtkWidget *box3 = NULL;
   GtkWidget *label = NULL;
   GtkWidget *combo = NULL;
+  const gchar *translated_licenses[G_N_ELEMENTS (license_descriptions)];
   gchar *markup = NULL;
   gint i;
 
@@ -291,16 +292,16 @@ _add_general_page (FrogrSettingsDialog *self, GtkNotebook *notebook)
   gtk_widget_set_halign (label, GTK_ALIGN_START);
   frogr_box_append (GTK_BOX (gbox), label);
 
-  combo = gtk_combo_box_text_new ();
   for (i = 0; license_descriptions[i]; i++)
-    gtk_combo_box_text_insert (GTK_COMBO_BOX_TEXT (combo), i, NULL, _(license_descriptions[i]));
+    translated_licenses[i] = _(license_descriptions[i]);
+  translated_licenses[i] = NULL;
+
+  combo = frogr_combo_new_with_strings (translated_licenses);
 
   frogr_box_append (GTK_BOX (gbox), combo);
   self->license_cb = combo;
 
-  g_signal_connect (G_OBJECT (self->license_cb), "changed",
-                    G_CALLBACK (_on_combo_changed),
-                    self);
+  frogr_combo_connect_changed (self->license_cb, _on_combo_changed, self);
 
   /* Other defaults */
 
@@ -537,9 +538,9 @@ _fill_dialog_with_data (FrogrSettingsDialog *self)
                                 self->replace_date_posted);
 
   if (self->license >= FSP_LICENSE_NONE && self->license < FSP_LICENSE_LAST)
-    gtk_combo_box_set_active (GTK_COMBO_BOX (self->license_cb), self->license + 1);
+    frogr_combo_set_active (self->license_cb, self->license + 1);
   else
-    gtk_combo_box_set_active (GTK_COMBO_BOX (self->license_cb), FSP_LICENSE_NONE + 1);
+    frogr_combo_set_active (self->license_cb, FSP_LICENSE_NONE + 1);
 
   if (self->content_type == FSP_CONTENT_TYPE_SCREENSHOT)
     frogr_check_button_set_active (self->sshot_content_rb, TRUE);
@@ -770,14 +771,14 @@ _on_button_toggled (GtkWidget *button, gpointer data)
 }
 
 static void
-_on_combo_changed (GtkComboBox *combo_box, gpointer data)
+_on_combo_changed (GtkWidget *combo, gpointer data)
 {
   FrogrSettingsDialog *self = NULL;
   gint active_id = 0;
 
   self = FROGR_SETTINGS_DIALOG (data);
 
-  active_id = gtk_combo_box_get_active (GTK_COMBO_BOX (self->license_cb));
+  active_id = frogr_combo_get_active (self->license_cb);
   self->license = (FspLicense) active_id - 1;
 }
 

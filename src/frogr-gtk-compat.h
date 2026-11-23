@@ -64,10 +64,6 @@ void frogr_header_bar_set_title_widget (GtkHeaderBar *header_bar, GtkWidget *tit
 
 void frogr_window_set_child (GtkWindow *window, GtkWidget *child);
 
-void frogr_frame_set_child (GtkFrame *frame, GtkWidget *child);
-
-GtkWidget *frogr_frame_get_child (GtkFrame *frame);
-
 void frogr_button_set_child (GtkButton *button, GtkWidget *child);
 
 GtkWidget *frogr_scrolled_window_new (GtkWidget *child, gboolean has_frame);
@@ -103,6 +99,18 @@ void frogr_check_button_set_active (GtkWidget *button, gboolean active);
 gboolean frogr_check_button_get_inconsistent (GtkWidget *button);
 
 void frogr_check_button_set_inconsistent (GtkWidget *button, gboolean inconsistent);
+
+/* Combo boxes with a list of strings (GtkComboBoxText in GTK 3,
+   deprecated in GTK 4, where GtkDropDown is used instead) */
+typedef void (*FrogrComboChangedFunc) (GtkWidget *combo, gpointer data);
+
+GtkWidget *frogr_combo_new_with_strings (const gchar * const *strings);
+
+gint frogr_combo_get_active (GtkWidget *combo);
+
+void frogr_combo_set_active (GtkWidget *combo, gint index);
+
+void frogr_combo_connect_changed (GtkWidget *combo, FrogrComboChangedFunc func, gpointer data);
 
 /* Entries */
 const gchar *frogr_entry_get_text (GtkWidget *entry);
