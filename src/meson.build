@@ -35,7 +35,6 @@ frogr_sources = [
     'frogr-gtk-compat.h',
     'frogr-group.c',
     'frogr-group.h',
-    'frogr-live-entry.c',
     'frogr-live-entry.h',
     'frogr-location.c',
     'frogr-location.h',
@@ -59,6 +58,7 @@ frogr_sources = [
 frogr_sources += [
     'gtk3/frogr-check-list.c',
     'gtk3/frogr-dialogs.c',
+    'gtk3/frogr-live-entry.c',
     'gtk3/frogr-picture-grid.c',
 ]
 
