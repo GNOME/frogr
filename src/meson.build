@@ -16,6 +16,7 @@ frogr_sources = [
     'frogr-add-to-set-dialog.h',
     'frogr-auth-dialog.c',
     'frogr-auth-dialog.h',
+    'frogr-check-list.h',
     'frogr-config.c',
     'frogr-config.h',
     'frogr-controller.c',
@@ -56,6 +57,7 @@ frogr_sources = [
 
 # Implementations specific to the version of GTK used
 frogr_sources += [
+    'gtk3/frogr-check-list.c',
     'gtk3/frogr-dialogs.c',
     'gtk3/frogr-picture-grid.c',
 ]
