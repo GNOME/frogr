@@ -355,7 +355,7 @@ _initialize_ui (FrogrMainView *self)
   /* Create and hide progress bar dialog for uploading pictures */
   progress_dialog = frogr_dialog_new (GTK_WINDOW (self), NULL);
   frogr_dialog_add_button (FROGR_DIALOG (progress_dialog), _("_Cancel"), FROGR_RESPONSE_CANCEL);
-  gtk_window_set_default_size (GTK_WINDOW (progress_dialog), 250, -1);
+  gtk_window_set_default_size (GTK_WINDOW (progress_dialog), 300, -1);
   gtk_window_set_resizable (GTK_WINDOW (progress_dialog), FALSE);
 
   progress_vbox = frogr_dialog_get_content_area (FROGR_DIALOG (progress_dialog));

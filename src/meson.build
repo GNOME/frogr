@@ -56,10 +56,10 @@ frogr_sources = [
 
 # Implementations specific to the version of GTK used
 frogr_sources += [
-    'gtk3/frogr-check-list.c',
-    'gtk3/frogr-dialogs.c',
-    'gtk3/frogr-live-entry.c',
-    'gtk3/frogr-picture-grid.c',
+    join_paths(gtk_dir, 'frogr-check-list.c'),
+    join_paths(gtk_dir, 'frogr-dialogs.c'),
+    join_paths(gtk_dir, 'frogr-live-entry.c'),
+    join_paths(gtk_dir, 'frogr-picture-grid.c'),
 ]
 
 frogr_deps = [

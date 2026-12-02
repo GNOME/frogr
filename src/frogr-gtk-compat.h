@@ -36,9 +36,15 @@ G_BEGIN_DECLS
 
 /* Base type for composite widgets wrapping a single child (macros, and
    not typedefs, so that G_DECLARE_*_TYPE can find the autoptr functions) */
+#if GTK_CHECK_VERSION (4, 0, 0)
+#define FrogrBin GtkWidget
+#define FrogrBinClass GtkWidgetClass
+#define FROGR_TYPE_BIN GTK_TYPE_WIDGET
+#else
 #define FrogrBin GtkBin
 #define FrogrBinClass GtkBinClass
 #define FROGR_TYPE_BIN GTK_TYPE_BIN
+#endif
 
 /* Called when the user asks to close a window: return TRUE to keep it */
 typedef gboolean (*FrogrCloseRequestFunc) (GtkWindow *window, gpointer data);

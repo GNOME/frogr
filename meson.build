@@ -32,7 +32,8 @@ add_project_arguments('-Wno-cast-function-type',
 
 # Dependencies
 glib_ver = '2.56'
-gtk_ver = '3.24'
+gtk3_ver = '3.24'
+gtk4_ver = '4.18'
 exif_ver = '0.6.14'
 xml2_ver = '2.6.8'
 json_glib_ver = '1.1.2'
@@ -49,7 +50,25 @@ else
 endif
 
 glib = dependency('glib-2.0', version: '>=@0@'.format(glib_ver))
-gtk = dependency('gtk+-3.0', version: '>=@0@'.format(gtk_ver))
+
+# GTK 4 by default, but GTK 3 is still supported if set with -Dgtk=gtk3.
+# Code specific to each version lives in src/gtk3 and src/gtk4.
+if get_option('gtk') == 'gtk4'
+  gtk = dependency('gtk4', version: '>=@0@'.format(gtk4_ver))
+  gtk_dir = 'gtk4'
+  gtk_version_macro = 'GDK_VERSION_4_18'
+else
+  gtk = dependency('gtk+-3.0', version: '>=@0@'.format(gtk3_ver))
+  gtk_dir = 'gtk3'
+  gtk_version_macro = 'GDK_VERSION_3_24'
+endif
+
+# Make sure we don't use API newer than the minimum version required, nor
+# API deprecated in that version
+add_project_arguments('-DGDK_VERSION_MIN_REQUIRED=' + gtk_version_macro,
+                      '-DGDK_VERSION_MAX_ALLOWED=' + gtk_version_macro,
+                      language : 'c')
+
 soup = dependency(soup_name, version: '>=@0@'.format(soup_ver))
 exif = dependency('libexif', version: '>=@0@'.format(exif_ver))
 xml2 = dependency('libxml-2.0', version: '>=@0@'.format(xml2_ver))

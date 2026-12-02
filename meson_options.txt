@@ -1,3 +1,4 @@
+option('gtk', type: 'combo', choices: ['gtk3', 'gtk4'], value: 'gtk3', description: 'Version of GTK to build against')
 option('enable-header-bar', type: 'boolean', value: true, description: 'Enable GtkHeaderBar')
 option('enable-video', type: 'boolean', value: true, description: 'Enable video uploads')
 option('with-libsoup2', type: 'boolean', value: false, description: 'Build with libsoup-2.4')

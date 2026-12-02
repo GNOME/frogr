@@ -270,12 +270,31 @@ def _children(acc):
         return []
 
 
+def accessible_name(acc):
+    """The name of an accessible or, if it has none, the text of its label
+    (some GTK 4 widgets, like menu items, only expose the latter)"""
+    name = acc.get_name()
+    if name:
+        return name
+    for relation in acc.get_relation_set():
+        if relation.get_relation_type() == Atspi.RelationType.LABELLED_BY:
+            for i in range(relation.get_n_targets()):
+                target = relation.get_target(i)
+                try:
+                    text = target.get_name() or Atspi.Text.get_text(target, 0, -1)
+                except GLib.Error:
+                    text = None
+                if text:
+                    return text
+    return ""
+
+
 def _matches(acc, role, name, pred):
     try:
         if role and acc.get_role_name() != role:
             return False
         if name is not None:
-            acc_name = acc.get_name() or ""
+            acc_name = accessible_name(acc)
             if isinstance(name, re.Pattern):
                 if not name.search(acc_name):
                     return False
@@ -417,8 +436,9 @@ def _screen_position(app, acc):
 
 
 def visible_xwindows(app):
-    return set(run("xdotool", "search", "--all", "--onlyvisible", "--pid", str(app.proc.pid),
-                   check=False).split())
+    # Popups in GTK 4 (like tooltips) don't set _NET_WM_PID, so look for
+    # all of them: frogr is the only application in the display anyway
+    return set(run("xdotool", "search", "--onlyvisible", "--name", "", check=False).split())
 
 
 def focus_window(app, window_acc):
@@ -479,7 +499,8 @@ def activate(acc, wanted_actions=("click", "press", "activate", "toggle")):
         acc.do_action(0)
         pump(0.3)
         return
-    raise TestFailure("No action to activate %s %r" % (acc.get_role_name(), acc.get_name()))
+    # Some GTK 4 widgets (e.g. check buttons) expose no actions: click them
+    click(ctx.app, acc)
 
 
 def key(app, combo, window=None):
@@ -501,6 +522,23 @@ def key_until(app, combo, predicate, what, attempts=3):
                 raise
 
 
+def type_path_in_file_chooser(app, chooser, path):
+    """Types the full path of a file to open in a file chooser"""
+    if GTK_MAJOR == 3:
+        key(app, "ctrl+l", chooser)
+        type_text(path)
+    else:
+        # GTK 4 opens the location entry as soon as a "/" is typed, but its
+        # autocompletion gets in the way when typing fast, so set the text
+        focus_window(app, chooser)
+        type_text("/")
+        entry = find(chooser, pred=lambda a: a.get_role_name() in ("text", "entry")
+                     and has_state(a, Atspi.StateType.EDITABLE))
+        Atspi.EditableText.set_text_contents(entry, path)
+    pump(0.5)
+    key(app, "Return")
+
+
 def type_text(text):
     run("xdotool", "type", "--delay", "30", text)
     pump(0.2)
@@ -509,7 +547,11 @@ def type_text(text):
 def set_text(app, entry, text):
     """Replaces the contents of a text entry, typing like a user would"""
     focus_window(app, window_of(entry))
-    entry.grab_focus()
+    try:
+        entry.grab_focus()
+    except GLib.Error:
+        # Not implemented by GTK 4: click on it, like a user would
+        click(app, entry)
     wait_until(lambda: has_state(entry, Atspi.StateType.FOCUSED) or
                find_all(entry, pred=lambda a: has_state(a, Atspi.StateType.FOCUSED)),
                what="entry to be focused")
@@ -557,7 +599,7 @@ def close_main_window(app):
 
 
 def open_main_menu(app):
-    menu_button = find(app.window, name="Menu",
+    menu_button = find(app.window, name=re.compile("^(Main )?Menu$"),
                        pred=lambda a: a.get_role_name() in ("toggle button", "push button", "button"))
     click_until(app, menu_button, lambda: menu_item(app, "Preferences…", timeout=0),
                 "the main menu")
@@ -569,13 +611,8 @@ MENU_ITEM_ROLES = ("menu item", "check menu item", "radio menu item", "menu",
 
 
 def menu_item(app, label, timeout=TIMEOUT):
-    def in_menu(acc):
-        if acc.get_role_name() not in MENU_ITEM_ROLES:
-            return False
-        # Exclude the buttons in the header bar of the main window
-        parent = acc.get_parent()
-        return parent is None or parent.get_role_name() not in ("panel", "frame")
-    return find(app.root, name=label, pred=in_menu, timeout=timeout)
+    return find(app.root, name=label, timeout=timeout,
+                pred=lambda a: a.get_role_name() in MENU_ITEM_ROLES)
 
 
 def choose_menu_item(app, *path):
@@ -598,11 +635,12 @@ def picture_items(app):
     view = picture_view(app, timeout=0)
     if view is None:
         return []
-    return [c for c in _children(view) if c and c.get_role_name() in ("icon", "list item", "grid cell")]
+    return [c for c in _children(view) if c and c.get_role_name() in ("icon", "table cell")]
 
 
 def picture_view(app, timeout=TIMEOUT):
-    return find(app.window, pred=lambda a: a.get_role_name() in ("layered pane", "grid", "list"),
+    # A GtkIconView in GTK 3, a GtkGridView in GTK 4
+    return find(app.window, pred=lambda a: a.get_role_name() in ("layered pane", "table"),
                 timeout=timeout)
 
 
@@ -784,10 +822,7 @@ def add_pictures_with_file_chooser():
     app = ctx.app
     key(app, "ctrl+l", app.window)
     chooser = wait_window(app, "Select a Picture")
-    key(app, "ctrl+l", chooser)
-    type_text(media("pond.png"))
-    pump(0.5)
-    key(app, "Return")
+    type_path_in_file_chooser(app, chooser, media("pond.png"))
     wait_window_gone(app, "Select a Picture")
     ctx.n_pictures += 1
     wait_n_pictures(app, ctx.n_pictures)
@@ -857,10 +892,36 @@ def edit_details():
     set_text(app, labelled(dialog, "Description:"), "A frog in a pond")
     set_text(app, labelled(dialog, "Tags:"), "frog po")
     # Tags are autocompleted from the ones fetched from Flickr
-    suggestion = find(app.root, name="pond",
-                      pred=lambda a: window_of(a) not in (dialog, app.window))
+    suggestion = find(app.root, name="pond", pred=is_completion)
     screenshot("07-tags-completion")
-    click(app, suggestion)
+    if GTK_MAJOR == 3:
+        click(app, suggestion)
+    else:
+        # GTK 4 does not report the right position for things in popovers,
+        # but the list of suggestions is right below the entry, aligned to
+        # its start, so click on its first row from there
+        entry = labelled(dialog, "Tags:")
+        x, y = _screen_position(app, entry)
+        ext = extents(entry)
+        px, py = x - ext.width // 2 + 30, y + ext.height // 2 + 21
+        # Without a window manager, the first click on a popup that was
+        # just shown is sometimes lost, so retry, clicking like a person
+        # would: moving into the popup first, and holding the button
+        for attempt in range(3):
+            run("xdotool", "mousemove", str(px), str(py))
+            pump(0.3)
+            run("xdotool", "mousemove", str(px + 2), str(py))
+            pump(0.3)
+            run("xdotool", "mousedown", "1")
+            pump(0.1)
+            run("xdotool", "mouseup", "1")
+            try:
+                wait_until(lambda: text_of(entry).strip() == "frog pond", timeout=3,
+                           what="the tag to be autocompleted")
+                break
+            except TestFailure:
+                if attempt == 2:
+                    raise
     wait_until(lambda: text_of(labelled(dialog, "Tags:")).strip() == "frog pond",
                what="the tag to be autocompleted")
     # Family and friends only make sense for private pictures
@@ -878,14 +939,43 @@ def edit_details():
     wait_window_gone(app, "Edit Picture Details")
 
 
+def is_completion (acc):
+    """Whether the accessible is a suggestion in a list of completions"""
+    if acc.get_role_name() not in ("table cell", "label", "list item"):
+        return False
+    # GTK 3 shows them in a tree view in a popup window, GTK 4 in a list
+    # view in a popover attached to the entry
+    parent = acc.get_parent()
+    while parent is not None:
+        if parent.get_role_name() in ("list", "list box") or \
+           (parent.get_role_name() == "table" and window_of(parent).get_role_name() == "window"):
+            return True
+        parent = parent.get_parent()
+    return False
+
+
 def choose_combo_item(app, combo, label):
     def popup_item():
         return find(app.root, name=label, timeout=0,
                     pred=lambda a: a.get_role_name() in ("menu item", "list item", "label"))
     item = click_until(app, combo, popup_item, "the combo box popup")
-    # Items in the popup report coordinates relative to the popup, but
-    # their parent is the combo box, so they can't be clicked reliably
-    activate(item)
+    if GTK_MAJOR == 3:
+        # Items in the popup report coordinates relative to the popup, but
+        # their parent is the combo box, so they can't be clicked reliably
+        activate(item)
+    else:
+        # GTK 4 does not report the right position for things in popovers,
+        # so move to the item with the keyboard, from the selected one
+        popup_list = item
+        while popup_list.get_role_name() != "list":
+            popup_list = popup_list.get_parent()
+        items = [accessible_name(a) for a in find_all(popup_list, role="label")]
+        current = next((i for i, name in enumerate(items)
+                        if find_all(combo, role="label", name=name)), 0)
+        target = items.index(label)
+        for i in range(abs(target - current)):
+            key(app, "Down" if target > current else "Up")
+        key(app, "Return")
     wait_until(lambda: label in (combo.get_name() or "") or
                find_all(combo, name=label), what="combo box to show %r" % label)
 
@@ -965,7 +1055,18 @@ def toggle_list_row(app, dialog, row_name):
     toggle = min(candidates, key=lambda a: extents(a).x)
     checkable = has_state(toggle, Atspi.StateType.CHECKABLE)
     was_checked = is_checked(toggle)
-    click(app, toggle)
+    if GTK_MAJOR == 3:
+        click(app, toggle)
+    else:
+        # GTK 4 does not report positions precise enough to click on a check
+        # box: focus the list and activate the row with the keyboard instead
+        check_boxes = sorted(find_all(dialog, role="check box"), key=lambda a: extents(a).y)
+        row = [extents(a).y for a in check_boxes].index(extents(toggle).y)
+        click(app, find(dialog, role="tree table"))
+        key(app, "Home")
+        for i in range(row):
+            key(app, "Down")
+        key(app, "Return")
     if checkable:
         wait_until(lambda: is_checked(toggle) != was_checked, what="%r to be toggled" % row_name)
 
@@ -981,8 +1082,15 @@ def sort_and_tooltips():
     # Hovering a picture shows a tooltip with its details (tooltips are not
     # exposed through AT-SPI, so look for a new window showing up instead)
     windows = visible_xwindows(app)
-    hover(app, picture_items(app)[0])
-    wait_until(lambda: visible_xwindows(app) - windows, what="a tooltip")
+    for attempt in range(3):
+        # Tooltips need some pointer motion after using the keyboard
+        hover(app, picture_items(app)[0])
+        try:
+            wait_until(lambda: visible_xwindows(app) - windows, timeout=5, what="a tooltip")
+            break
+        except TestFailure:
+            if attempt == 2:
+                raise
     screenshot("09-tooltip")
     choose_menu_item(app, "Enable Tooltips")
     choose_menu_item(app, "Sort Elements", "As Loaded")
@@ -1077,10 +1185,7 @@ def open_project():
 def open_project_file(app):
     key(app, "ctrl+o", app.window)
     chooser = wait_window(app, "Select File")
-    key(app, "ctrl+l", chooser)
-    type_text(PROJECT_FILE)
-    pump(0.5)
-    key(app, "Return")
+    type_path_in_file_chooser(app, chooser, PROJECT_FILE)
     wait_window_gone(app, "Select File")
     wait_n_pictures(app, ctx.n_pictures)
 
