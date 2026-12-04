@@ -1339,10 +1339,78 @@ def quit_application():
     app.quit()
 
 
+# Reduced scenario for Wayland, only using AT-SPI (no synthesized input) --
+
+WAYLAND_STEPS = []
+
+
+def wayland_step(func):
+    WAYLAND_STEPS.append(func)
+    return func
+
+
+@wayland_step
+def wayland_authorize():
+    """Wayland: authorize an account, with pictures passed on startup"""
+    ctx.app = app = Frogr(media("frog-c.jpg"), media("tadpole.ogv"))
+    alert = wait_alert(app, re.compile("Please press the button to authorize"))
+    activate(button(alert, "OK"))
+    dialog = wait_window(app, "Authorize frogr", role="dialog")
+    entries = find_all(dialog, pred=lambda a: a.get_role_name() in ("text", "entry"))
+    for entry, code in zip(entries, ["123", "456", "789"]):
+        Atspi.EditableText.set_text_contents(entry, code)
+    activate(button(dialog, "Close"))
+    wait_until(lambda: "Connected as frogrtester" in status_text(app), what="the account to be connected")
+    wait_n_pictures(app, 2)
+
+
+def activate_menu_item(app, *path):
+    """Like choose_menu_item(), but only using AT-SPI actions"""
+    menu_button = find(app.window, name=re.compile("^(Main )?Menu$"), role="toggle button")
+    activate(menu_button)
+    for label in path:
+        activate(menu_item(app, label))
+    # Menus stay open after toggling check and radio items
+    if menu_item(app, path[-1], timeout=0):
+        activate(menu_button)
+        wait_until(lambda: not menu_item(app, path[-1], timeout=0), what="the menu to close")
+
+
+@wayland_step
+def wayland_menus_and_dialogs():
+    """Wayland: the main menu, preferences, about and the file chooser"""
+    app = ctx.app
+    activate_menu_item(app, "Preferences…")
+    dialog = wait_window(app, "Preferences")
+    activate(button(dialog, "Cancel"))
+    wait_window_gone(app, "Preferences")
+
+    activate_menu_item(app, "Sort Elements", "By Title")
+
+    activate_menu_item(app, "About frogr")
+    dialog = wait_window(app, re.compile("About"))
+    activate(button(dialog, "Close"))
+    wait_window_gone(app, re.compile("About"))
+
+    activate(button(app.window, "Add"))
+    chooser = wait_window(app, "Select a Picture")
+    activate(button(chooser, "Cancel"))
+    wait_window_gone(app, "Select a Picture")
+
+
+@wayland_step
+def wayland_quit():
+    """Wayland: quit by closing the main window"""
+    app = ctx.app
+    activate(button(app.window, "Close"))
+    app.quit()
+
+
 def main():
     create_media()
     failed = None
-    for func in STEPS:
+    steps = WAYLAND_STEPS if os.environ.get("FROGR_TEST_WAYLAND") else STEPS
+    for func in steps:
         if failed:
             log("SKIP  %s" % func.__name__)
             continue

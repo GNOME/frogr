@@ -14,15 +14,16 @@ interfere with your session or your frogr configuration.
 ## Requirements
 
 Xvfb, xdotool, ImageMagick, GStreamer (`gst-launch-1.0`, with the Theora
-and Ogg plugins), dbus-daemon, at-spi2-core and Python 3 with PyGObject.
-On Fedora:
+and Ogg plugins), dbus-daemon, at-spi2-core and Python 3 with PyGObject (and
+mutter, for the Wayland tests). On Fedora:
 
     dnf install xorg-x11-server-Xvfb xdotool ImageMagick dbus-daemon \
-                python3-gobject gstreamer1-plugins-base-tools
+                python3-gobject gstreamer1-plugins-base-tools mutter
 
 ## Running
 
-frogr must be built with test hooks, and installed:
+frogr must be built with test hooks, and installed (with either version of
+GTK, set with `-Dgtk`):
 
     meson setup --prefix=/tmp/frogr -Denable-test-hooks=true _build
     ninja -C _build install
@@ -36,6 +37,9 @@ Useful environment variables:
 
 * `FROGR_TEST_WORKDIR`: work directory to use, instead of a temporary one.
 * `FROGR_TEST_WRAPPER`: command to run frogr under (e.g. `valgrind`).
+* `FROGR_TEST_WAYLAND`: run in a headless Wayland compositor (mutter) instead
+  of Xvfb. Input can't be synthesized there, so only a reduced set of tests,
+  using accessibility actions, is run.
 * `FROGR_TEST_VERBOSE`: report slow waits and commands.
 * `FROGR_TEST_ON_FAILURE`: Python file to run inside the test session when a
   step fails, with frogr still running (handy to investigate failures).

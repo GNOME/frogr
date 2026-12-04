@@ -20,6 +20,8 @@
 #   FROGR_TEST_WORKDIR   Directory for logs, screenshots and generated
 #                        files (default: a new temporary directory).
 #   FROGR_TEST_WRAPPER   Command to run frogr under (e.g. "valgrind").
+#   FROGR_TEST_WAYLAND   Run a reduced set of tests in a headless Wayland
+#                        compositor (mutter) instead of in Xvfb.
 #
 # See README.md for more details.
 
@@ -127,16 +129,31 @@ video/ogg=frogr-test-opener.desktop
 EOF
 : > "$W/opened-uris.log"
 
-# Virtual X display (input is synthesized through XTest)
-DISPLAY_NUM=$((100 + $$ % 400))
-Xvfb ":$DISPLAY_NUM" -screen 0 1280x960x24 -nolisten tcp > "$W/xvfb.log" 2>&1 &
-PIDS+=($!)
-export DISPLAY=":$DISPLAY_NUM" GDK_BACKEND=x11
-unset WAYLAND_DISPLAY
-for i in $(seq 50); do
-    [ -e "/tmp/.X11-unix/X$DISPLAY_NUM" ] && break
-    sleep 0.1
-done
+if [ -n "$FROGR_TEST_WAYLAND" ]; then
+    # Headless Wayland compositor: there is no way to synthesize input
+    # here, so only a reduced set of tests using AT-SPI actions is run
+    WAYLAND_DISPLAY=frogr-test-$$
+    mutter --headless --wayland --no-x11 --virtual-monitor 1280x960 \
+           --wayland-display "$WAYLAND_DISPLAY" > "$W/mutter.log" 2>&1 &
+    PIDS+=($!)
+    export WAYLAND_DISPLAY GDK_BACKEND=wayland
+    unset DISPLAY
+    for i in $(seq 50); do
+        [ -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ] && break
+        sleep 0.1
+    done
+else
+    # Virtual X display (input is synthesized through XTest)
+    DISPLAY_NUM=$((100 + $$ % 400))
+    Xvfb ":$DISPLAY_NUM" -screen 0 1280x960x24 -nolisten tcp > "$W/xvfb.log" 2>&1 &
+    PIDS+=($!)
+    export DISPLAY=":$DISPLAY_NUM" GDK_BACKEND=x11
+    unset WAYLAND_DISPLAY
+    for i in $(seq 50); do
+        [ -e "/tmp/.X11-unix/X$DISPLAY_NUM" ] && break
+        sleep 0.1
+    done
+fi
 
 # Private accessibility bus, run directly with dbus-daemon so that
 # activating the AT-SPI registry does not depend on systemd.
