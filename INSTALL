@@ -9,3 +9,8 @@ To compile and try the application you need to have meson and ninja:
 
 ...and then you can run it from the directory you installed it with the
 previous commands (/usr/local by default unless --prefix is used).
+
+frogr is built with GTK 4 by default, but it can still be built with
+GTK 3 if needed, passing -Dgtk=gtk3 to meson:
+
+ $ meson setup --prefix /local/install/path -Dgtk=gtk3 . BUILD

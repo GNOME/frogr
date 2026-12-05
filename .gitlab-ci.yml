@@ -1,15 +1,29 @@
-image: fedora:36
+image: fedora:44
 
 stages:
   - build
 
 before_script:
-  - dnf install -y meson ninja-build git gcc glib2-devel libsoup-devel libsoup3-devel libexif-devel libxml2-devel json-glib-devel libgcrypt-devel gtk3-devel gstreamer1-devel yelp-tools gettext libgcrypt-devel itstool desktop-file-utils libappstream-glib
+  - dnf install -y meson ninja-build git gcc glib2-devel libsoup-devel libsoup3-devel libexif-devel libxml2-devel json-glib-devel libgcrypt-devel gtk4-devel gtk3-devel gstreamer1-devel yelp-tools gettext libgcrypt-devel itstool desktop-file-utils libappstream-glib
 
 build-frogr:
   stage: build
   script:
     - meson --prefix /usr _build .
+    - cd _build
+    - ninja
+  except:
+    - tags
+  artifacts:
+    when: on_failure
+    name: "frogr-${CI_COMMIT_REF_NAME}"
+    paths:
+      - "${CI_PROJECT_DIR}/_build/meson-logs"
+
+build-frogr-gtk3:
+  stage: build
+  script:
+    - meson -Dgtk=gtk3 --prefix /usr _build .
     - cd _build
     - ninja
   except:
@@ -43,6 +57,15 @@ build-frogr-no-header-bar:
   except:
     - tags
 
+build-frogr-gtk3-no-header-bar:
+  stage: build
+  script:
+    - meson --prefix /usr -Dgtk=gtk3 -Denable-header-bar=false _build .
+    - cd _build
+    - ninja
+  except:
+    - tags
+
 build-frogr-no-video:
   stage: build
   script:
@@ -51,6 +74,27 @@ build-frogr-no-video:
     - ninja
   except:
     - tags
+
+# Not yet known to work reliably in CI containers (e.g. image loaders may
+# need a sandbox), so don't fail the pipeline because of this for now
+ui-tests-frogr:
+  stage: build
+  allow_failure: true
+  parallel:
+    matrix:
+      - GTK: [gtk4, gtk3]
+  script:
+    - dnf install -y xorg-x11-server-Xvfb xdotool ImageMagick dbus-daemon python3-gobject at-spi2-core gstreamer1-plugins-base-tools gstreamer1-plugins-base adwaita-icon-theme google-noto-sans-fonts glycin-loaders
+    - meson --prefix ${CI_PROJECT_DIR}/_install -Dgtk=${GTK} -Denable-test-hooks=true _build .
+    - ninja -C _build install
+    - FROGR_TEST_WORKDIR=${CI_PROJECT_DIR}/_ui-tests tests/ui/run-ui-tests.sh _install/bin/frogr
+  except:
+    - tags
+  artifacts:
+    when: on_failure
+    name: "frogr-ui-tests-${GTK}-${CI_COMMIT_REF_NAME}"
+    paths:
+      - "${CI_PROJECT_DIR}/_ui-tests"
 
 test-frogr:
   stage: build
