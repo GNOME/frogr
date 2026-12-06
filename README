@@ -18,7 +18,7 @@ To be able to build frogr, you'll need some tools and libraries:
    building with -Dgtk=gtk3
  - json-glib (version 1.1.2 or higher)
  - libexif (version 0.6.14 or higher)
- - libsoup (version 2.34 or higher)
+ - libsoup (version 3.0 or higher)
  - libxml (version 2.6.8 or higher)
  - gstreamer (version 0.10 or 1.0)
  - gcrypt (version 1.5 or higher)

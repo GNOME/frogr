@@ -6,6 +6,7 @@
     passing -Dgtk=gtk3 to meson.
   * Use modern widgets and dialogs when building with GTK 4: grid and
     column views, drop downs, popover menus, file and alert dialogs.
+  * Removed the option to build with libsoup 2: libsoup 3 is required now.
   * Show the "Friends" check button in the "Edit details" dialog again.
   * Ask before replacing an existing project when saving one without
     the '.frogr' extension.

@@ -1,5 +1,4 @@
 option('gtk', type: 'combo', choices: ['gtk4', 'gtk3'], value: 'gtk4', description: 'Version of GTK to build against')
 option('enable-header-bar', type: 'boolean', value: true, description: 'Enable GtkHeaderBar')
 option('enable-video', type: 'boolean', value: true, description: 'Enable video uploads')
-option('with-libsoup2', type: 'boolean', value: false, description: 'Build with libsoup-2.4')
 option('enable-test-hooks', type: 'boolean', value: false, description: 'Allow redirecting Flickr requests to a mock server (for testing only)')

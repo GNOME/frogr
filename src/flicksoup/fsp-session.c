@@ -60,24 +60,7 @@ GCRY_THREAD_OPTION_PTHREAD_IMPL;
 #define OAUTH_SIGNATURE_METHOD "HMAC-SHA1"
 #define OAUTH_VERSION "1.0"
 
-#ifdef WITH_LIBSOUP2
-
-/* Definitions and types to build with libsoup 2 (use -Dwith-libsoup2=true) */
-#define proxy_uri_equal(v1, v2) (soup_uri_equal (v1, v2))
-#define proxy_uri_delete(p) (soup_uri_free (p))
-#define soup_buffer_create(c, l) (soup_buffer_new (SOUP_MEMORY_TEMPORARY, c, l))
-#define soup_buffer_delete(p) (soup_buffer_free (p))
-
-typedef SoupURI* ProxyUriTypePtr;
-typedef SoupBuffer* SoupBufferTypePtr;
-typedef SoupSession SoupAsyncMsgCallbackObjectType;
-typedef SoupMessage* SoupResponseHandlerParam;
-typedef SoupSessionCallback SoupRequestCallback;
-typedef SoupBuffer* WroteBodyDataParam;
-
-#else
-
-/* Definitions and types to build with libsoup 3 (default) */
+/* Definitions and types used with libsoup */
 #define proxy_uri_equal(v1, v2) (g_str_equal (v1, v2))
 #define proxy_uri_delete(p) (g_free (p))
 #define soup_buffer_create(c, l) (g_bytes_new (c, l))
@@ -89,8 +72,6 @@ typedef GObject SoupAsyncMsgCallbackObjectType;
 typedef GAsyncResult* SoupResponseHandlerParam;
 typedef GAsyncReadyCallback SoupRequestCallback;
 typedef guint WroteBodyDataParam;
-
-#endif /* #ifdef WITH_LIBSOUP2 */
 
 /* Use G_MESSAGES_DEBUG=all to enable these */
 #define DEBUG(...) g_debug (__VA_ARGS__);
@@ -815,13 +796,8 @@ _get_soup_message_for_upload            (GFile       *file,
                                    mime_type, buffer);
 
   /* Get the associated message and headers */
-#ifdef WITH_LIBSOUP2
-  msg = soup_form_request_new_from_multipart (FLICKR_API_UPLOAD_URL, mpart);
-  msg_headers = msg->request_headers;
-#else
   msg = soup_message_new_from_multipart (FLICKR_API_UPLOAD_URL, mpart);
   msg_headers = soup_message_get_request_headers(msg);
-#endif
 
   /* Append the Authorization header */
   soup_message_headers_append (msg_headers, "Authorization", auth_header);
@@ -888,16 +864,11 @@ _load_file_contents_cb                  (GObject      *object,
                         ard_clos);
 
       /* Perform the async request */
-#ifdef WITH_LIBSOUP2
-      soup_session_queue_message (soup_session, msg,
-                                  _photo_upload_soup_session_cb, ard_clos);
-#else
       soup_session_send_and_read_async (soup_session, msg,
                                         G_PRIORITY_DEFAULT,
                                         ard_clos->cancellable,
                                         _photo_upload_soup_session_cb,
                                         ard_clos);
-#endif
 
       /* Free */
       g_hash_table_unref (extra_params);
@@ -929,14 +900,8 @@ _wrote_body_data_cb                     (SoupMessage       *msg,
 
   g_assert (SOUP_IS_MESSAGE (msg));
 
-#ifdef WITH_LIBSOUP2
-  SoupBuffer* buffer = param;
-  if (buffer)
-    buffer_len = buffer->length;
-#else
   guint chunk_size = param;
   buffer_len = chunk_size;
-#endif
 
   /* Sanity check */
   if (!data)
@@ -1415,15 +1380,11 @@ _perform_async_request                  (SoupSession         *soup_session,
                     clos);
 
   /* Queue the message */
-#ifdef WITH_LIBSOUP2
-  soup_session_queue_message (soup_session, msg, request_cb, clos);
-#else
   soup_session_send_and_read_async (soup_session, msg,
                                     G_PRIORITY_DEFAULT,
                                     clos->cancellable,
                                     request_cb,
                                     clos);
-#endif
 
   DEBUG ("\nRequested URL:\n%s\n", url);
 }
@@ -1434,13 +1395,7 @@ _soup_session_cancelled_cb              (GCancellable *cancellable,
 {
   AsyncRequestData *clos = (AsyncRequestData *) data;
 
-#ifdef WITH_LIBSOUP2
-  soup_session_cancel_message (clos->soup_session,
-                               clos->soup_message,
-                               SOUP_STATUS_CANCELLED);
-#else
   g_cancellable_cancel (clos->cancellable);
-#endif
 
   DEBUG ("%s", "Remote request cancelled!");
 }
@@ -1458,13 +1413,9 @@ _handle_soup_response                   (SoupResponseHandlerParam  param,
   gsize response_len = 0;
   GError *err = NULL;
 
-#ifdef WITH_LIBSOUP2
-  SoupMessage *msg = param;
-#else
   SoupMessage *msg =  clos->soup_message;
   GAsyncResult *res = param;
   GBytes *response_bytes = NULL;
-#endif
 
   g_assert (SOUP_IS_MESSAGE (msg));
   g_assert (parserFunc != NULL);
@@ -1473,11 +1424,6 @@ _handle_soup_response                   (SoupResponseHandlerParam  param,
   /* Stop reporting progress */
   g_signal_handlers_disconnect_by_func (msg, _wrote_body_data_cb, clos);
 
-#ifdef WITH_LIBSOUP2
-  response_str = g_strndup (msg->response_body->data, msg->response_body->length);
-  response_len = (gulong) msg->response_body->length;
-  soup_status = msg->status_code;
-#else
   response_bytes = soup_session_send_and_read_finish (clos->soup_session,
                                                       res, NULL);
   if (response_bytes != NULL)
@@ -1490,7 +1436,6 @@ _handle_soup_response                   (SoupResponseHandlerParam  param,
     }
 
   soup_status = soup_message_get_status(clos->soup_message);
-#endif
 
   if (response_str)
     DEBUG ("\nResponse got:\n%s\n", response_str);
@@ -1764,17 +1709,10 @@ fsp_session_set_default_proxy           (FspSession *self,
   self->proxy_uri = NULL;
 
   /* Explicitly enable or disable the feature in the session */
-#ifdef WITH_LIBSOUP2
-  if (enabled)
-    soup_session_add_feature_by_type (self->soup_session, SOUP_TYPE_PROXY_RESOLVER_DEFAULT);
-  else
-    soup_session_remove_feature_by_type (self->soup_session, SOUP_TYPE_PROXY_RESOLVER_DEFAULT);
-#else
   if (enabled)
     soup_session_set_proxy_resolver (self->soup_session, g_proxy_resolver_get_default());
   else
     soup_session_set_proxy_resolver (self->soup_session, NULL);
-#endif
 
   self->using_default_proxy = enabled;
 }
@@ -1811,16 +1749,6 @@ fsp_session_set_custom_proxy            (FspSession *self,
       /* We need a numeric port */
       actual_port = (guint) g_ascii_strtoll ((gchar *) port, NULL, 10);
 
-#ifdef WITH_LIBSOUP2
-      /* Build the actual SoupURI object */
-      proxy_uri = soup_uri_new (NULL);
-      soup_uri_set_scheme (proxy_uri, SOUP_URI_SCHEME_HTTP);
-      soup_uri_set_host (proxy_uri, host);
-      soup_uri_set_port (proxy_uri, actual_port);
-      soup_uri_set_user (proxy_uri, actual_user);
-      soup_uri_set_password (proxy_uri, actual_password);
-      soup_uri_set_path (proxy_uri, "");
-#else
       /* Create a custom proxy resolver */
       proxy_uri = g_uri_join_with_user(G_URI_FLAGS_PARSE_RELAXED,
                                        "https",
@@ -1833,18 +1761,10 @@ fsp_session_set_custom_proxy            (FspSession *self,
                                        NULL,  /* query */
                                        NULL); /* fragment*/
       proxy_resolver = g_simple_proxy_resolver_new (proxy_uri, NULL);
-#endif
     }
 
   /* Set the custom proxy (even if no valid data was provided) */
-#ifdef WITH_LIBSOUP2
-  g_object_set (G_OBJECT (self->soup_session),
-                SOUP_SESSION_PROXY_URI,
-                proxy_uri,
-                NULL);
-#else
   soup_session_set_proxy_resolver (self->soup_session, proxy_resolver);
-#endif
 
   was_using_default_proxy = self->using_default_proxy;
   self->using_default_proxy = FALSE;

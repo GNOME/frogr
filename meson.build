@@ -39,15 +39,7 @@ xml2_ver = '2.6.8'
 json_glib_ver = '1.1.2'
 gcrypt_ver = '1.5.0'
 
-# Allow building with libsoup2 if set with -Dwith-libsoup2=true
-if get_option('with-libsoup2')
-  soup_ver = '2.42'
-  soup_name = 'libsoup-2.4'
-  frogr_conf.set10('WITH_LIBSOUP2', true)
-else
-  soup_ver = '3.0'
-  soup_name = 'libsoup-3.0'
-endif
+soup_ver = '3.0'
 
 glib = dependency('glib-2.0', version: '>=@0@'.format(glib_ver))
 
@@ -69,7 +61,7 @@ add_project_arguments('-DGDK_VERSION_MIN_REQUIRED=' + gtk_version_macro,
                       '-DGDK_VERSION_MAX_ALLOWED=' + gtk_version_macro,
                       language : 'c')
 
-soup = dependency(soup_name, version: '>=@0@'.format(soup_ver))
+soup = dependency('libsoup-3.0', version: '>=@0@'.format(soup_ver))
 exif = dependency('libexif', version: '>=@0@'.format(exif_ver))
 xml2 = dependency('libxml-2.0', version: '>=@0@'.format(xml2_ver))
 json_glib = dependency('json-glib-1.0', version: '>=@0@'.format(json_glib_ver))
