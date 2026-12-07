@@ -29,6 +29,12 @@ GTK, set with `-Dgtk`):
     ninja -C _build install
     tests/ui/run-ui-tests.sh /tmp/frogr/bin/frogr
 
+In unprivileged containers (e.g. in CI), image loaders can't run in their
+sandbox, so pictures can't be loaded. `ci-bwrap-shim.py` can be installed as
+`bwrap` there to run them without it (see `.gitlab-ci.yml`), but never do that
+on a real system. Video thumbnails need `gdkpixbufsink`, from GStreamer's
+"good" plugins.
+
 Screenshots of the main steps, frogr's log and the requests received by the
 mock server are left in the work directory printed at the end. When a step
 fails, a screenshot and a dump of the accessibility tree are saved there too.

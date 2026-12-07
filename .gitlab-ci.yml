@@ -61,16 +61,15 @@ build-frogr-no-video:
   except:
     - tags
 
-# Not yet known to work reliably in CI containers (e.g. image loaders may
-# need a sandbox), so don't fail the pipeline because of this for now
 ui-tests-frogr:
   stage: build
-  allow_failure: true
   parallel:
     matrix:
       - GTK: [gtk4, gtk3]
   script:
-    - dnf install -y xorg-x11-server-Xvfb xdotool ImageMagick dbus-daemon python3-gobject at-spi2-core gstreamer1-plugins-base-tools gstreamer1-plugins-base adwaita-icon-theme google-noto-sans-fonts glycin-loaders
+    - dnf install -y xorg-x11-server-Xvfb xdotool ImageMagick dbus-daemon python3-gobject at-spi2-core gstreamer1-plugins-base-tools gstreamer1-plugins-base gstreamer1-plugins-good adwaita-icon-theme google-noto-sans-fonts glycin-loaders
+    # Image loaders can't be sandboxed in unprivileged containers
+    - install -m 755 tests/ui/ci-bwrap-shim.py /usr/local/bin/bwrap
     - meson --prefix ${CI_PROJECT_DIR}/_install -Dgtk=${GTK} -Denable-test-hooks=true _build .
     - ninja -C _build install
     - FROGR_TEST_WORKDIR=${CI_PROJECT_DIR}/_ui-tests tests/ui/run-ui-tests.sh _install/bin/frogr

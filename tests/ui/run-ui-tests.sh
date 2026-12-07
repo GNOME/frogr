@@ -101,6 +101,8 @@ export XDG_RUNTIME_DIR=$PRIVATE_RUNTIME_DIR
 # from the user's session, abort on any GLib critical warning.
 export LC_ALL=C.UTF-8 LANG=C.UTF-8 LANGUAGE=
 export GTK_USE_PORTAL=0 GDK_DEBUG=no-portals
+# No GPU is expected here: avoid warnings from GTK 4 trying to use Vulkan
+export GDK_DISABLE=vulkan
 export GSETTINGS_BACKEND=memory
 export G_DEBUG=fatal-criticals
 export NO_AT_BRIDGE=0 GTK_A11Y=atspi
