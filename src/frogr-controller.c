@@ -3059,8 +3059,5 @@ frogr_controller_save_project_to_file (FrogrController *self, const gchar *path)
 void
 frogr_controller_set_use_dark_theme (FrogrController *self, gboolean value)
 {
-  GtkSettings *gtk_settings = NULL;
-
-  gtk_settings = gtk_settings_get_default ();
-  g_object_set (G_OBJECT (gtk_settings), "gtk-application-prefer-dark-theme", value, NULL);
+  frogr_settings_set_prefer_dark_theme (value);
 }

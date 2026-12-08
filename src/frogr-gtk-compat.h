@@ -144,6 +144,9 @@ void frogr_window_connect_close_request (GtkWindow *window, FrogrCloseRequestFun
 
 void frogr_window_add_shortcut (GtkWindow *window, guint keyval, FrogrShortcutFunc func, gpointer data);
 
+/* Settings */
+void frogr_settings_set_prefer_dark_theme (gboolean value);
+
 G_END_DECLS
 
 #endif /* FROGR_GTK_COMPAT_H */

@@ -688,3 +688,26 @@ frogr_window_add_shortcut (GtkWindow *window, guint keyval, FrogrShortcutFunc fu
                          _callback_data_free, 0);
 #endif
 }
+
+void
+frogr_settings_set_prefer_dark_theme (gboolean value)
+{
+  GtkSettings *settings = gtk_settings_get_default ();
+
+#if GTK_CHECK_VERSION (4, 0, 0)
+  /* GTK 4.20 added "gtk-interface-color-scheme", and GTK 4.24 warns
+     when "gtk-application-prefer-dark-theme" is used. Look the new
+     property up at runtime, since GTK 4.18 is still supported. The
+     values are those of GtkInterfaceColorScheme. */
+  if (g_object_class_find_property (G_OBJECT_GET_CLASS (settings), "gtk-interface-color-scheme"))
+    {
+      enum { COLOR_SCHEME_DEFAULT = 1, COLOR_SCHEME_DARK = 2 };
+
+      g_object_set (settings, "gtk-interface-color-scheme",
+                    value ? COLOR_SCHEME_DARK : COLOR_SCHEME_DEFAULT, NULL);
+      return;
+    }
+#endif
+
+  g_object_set (settings, "gtk-application-prefer-dark-theme", value, NULL);
+}
