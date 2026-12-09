@@ -11,6 +11,8 @@
         "--share=ipc", "--socket=fallback-x11",
         /* Wayland access */
         "--socket=wayland",
+        /* GPU acceleration for GTK 4 rendering */
+        "--device=dri",
         /* Needs to talk to the network: */
         "--share=network",
         /* Access your pictures and videos */
@@ -26,7 +28,8 @@
             "builddir": true,
             "config-opts": [
                 /* Debug symbols will be stripped out into org.gnome.frogr.Debug */
-                "--buildtype=debugoptimized"
+                "--buildtype=debugoptimized",
+                "-Dgtk=gtk4"
             ],
             "sources": [
                 {
