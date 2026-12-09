@@ -14,11 +14,13 @@ interfere with your session or your frogr configuration.
 ## Requirements
 
 Xvfb, xdotool, ImageMagick, GStreamer (`gst-launch-1.0`, with the Theora
-and Ogg plugins), dbus-daemon, at-spi2-core and Python 3 with PyGObject (and
-mutter, for the Wayland tests). On Fedora:
+and Ogg plugins from "base", and `gdkpixbufsink` from "good"), dbus-daemon,
+at-spi2-core and Python 3 with PyGObject (and mutter, for the Wayland
+tests). On Fedora:
 
     dnf install xorg-x11-server-Xvfb xdotool ImageMagick dbus-daemon \
-                python3-gobject gstreamer1-plugins-base-tools mutter
+                python3-gobject at-spi2-core gstreamer1-plugins-base-tools \
+                gstreamer1-plugins-base gstreamer1-plugins-good mutter
 
 ## Running
 

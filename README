@@ -23,6 +23,9 @@ To be able to build frogr, you'll need some tools and libraries:
  - gstreamer (version 0.10 or 1.0)
  - gcrypt (version 1.5 or higher)
 
+See INSTALL for how to build and install frogr, and HACKING for how
+to build, run and test it while working on it.
+
 -------------------------------------------
 
 Website: https://wiki.gnome.org/Apps/Frogr

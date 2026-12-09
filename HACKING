@@ -1,0 +1,220 @@
+Hacking on frogr
+================
+
+This file explains how to build and run frogr while working on it, and
+how to run its tests. See README for what frogr is, and INSTALL for a
+regular installation from source.
+
+
+Dependencies
+------------
+
+On Fedora, everything needed to build frogr, for both GTK 4 and GTK 3,
+can be installed with:
+
+ $ sudo dnf install meson ninja-build git gcc gettext itstool yelp-tools \
+       desktop-file-utils libappstream-glib glib2-devel gtk4-devel \
+       gtk3-devel libsoup3-devel libexif-devel libxml2-devel \
+       json-glib-devel libgcrypt-devel gstreamer1-devel
+
+To run the UI tests (see below) you also need:
+
+ $ sudo dnf install xorg-x11-server-Xvfb xdotool ImageMagick dbus-daemon \
+       python3-gobject at-spi2-core gstreamer1-plugins-base-tools \
+       gstreamer1-plugins-base gstreamer1-plugins-good mutter
+
+Video thumbnails need the gdkpixbufsink element, from GStreamer's
+"good" plugins, both when testing and at runtime.
+
+Working inside a toolbox (e.g. "toolbox create" with the Fedora image)
+keeps all of this out of the host system. Note that a toolbox has no
+image viewer or web browser of its own: install one there if you want
+"Open in External Viewer" or the authorization link to work.
+
+
+Building
+--------
+
+frogr loads its UI files, icons and other data from its installation
+prefix, so it has to be installed to run. Use a prefix of your own for
+development:
+
+ $ meson setup --prefix=$HOME/.local/frogr-dev _build
+ $ ninja -C _build install
+
+The build options are listed in meson_options.txt. The most relevant
+ones are:
+
+ -Dgtk=gtk4|gtk3            GTK version to build against (default: gtk4)
+ -Denable-header-bar=false  Use a menu bar instead of a header bar
+ -Denable-video=false       Build without video support (no GStreamer)
+ -Denable-test-hooks=true   Allow redirecting Flickr requests to another
+                            server (needed by the UI tests, see below)
+
+Use a separate build directory and prefix for each configuration, e.g.
+for GTK 3:
+
+ $ meson setup --prefix=$HOME/.local/frogr-dev-gtk3 -Dgtk=gtk3 _build-gtk3
+ $ ninja -C _build-gtk3 install
+
+To catch memory errors and undefined behaviour, build with the
+sanitizers:
+
+ $ meson setup --prefix=$HOME/.local/frogr-asan \
+       -Db_sanitize=address,undefined _build-asan
+
+The code must build without warnings with both versions of GTK.
+
+
+Running
+-------
+
+Run frogr from its installation prefix:
+
+ $ ~/.local/frogr-dev/bin/frogr [FILE...]
+
+frogr keeps its configuration and Flickr accounts in ~/.config/frogr.
+To keep your real configuration and accounts away from a development
+build, point it to throwaway directories:
+
+ $ mkdir -p /tmp/frogr-profile
+ $ XDG_CONFIG_HOME=/tmp/frogr-profile/config \
+   XDG_DATA_HOME=/tmp/frogr-profile/data \
+   XDG_CACHE_HOME=/tmp/frogr-profile/cache \
+   ~/.local/frogr-dev/bin/frogr
+
+Useful environment variables:
+
+ G_MESSAGES_DEBUG=all     Print frogr's debug messages (along with those
+                          from GLib, GTK and other libraries).
+ GTK_DEBUG=interactive    Open the GTK inspector.
+ GST_DEBUG=3              Print GStreamer warnings (video thumbnails).
+
+Beware that the debug messages include the full requests sent to Flickr
+and its responses, with your OAuth tokens and account details: don't
+share those logs without redacting them.
+
+Trying things against a fake Flickr
+-----------------------------------
+
+A build with -Denable-test-hooks=true sends its Flickr requests to
+whatever server FROGR_FLICKR_BASE_URL points to. This makes it possible
+to try authorizing, uploading and so on without a real Flickr account,
+using the mock server from the UI tests:
+
+ $ python3 tests/ui/mock-flickr.py /tmp/flickr-port /tmp/flickr-requests.log &
+ $ FROGR_FLICKR_BASE_URL=http://127.0.0.1:$(cat /tmp/flickr-port)/services \
+   /tmp/frogr-test/bin/frogr
+
+(/tmp/frogr-test is the build with test hooks from "Running the tests",
+below. Combine this with the throwaway profile above, so that the fake
+account doesn't end up in your real configuration.)
+
+When authorizing, the page opened in the web browser is just an error
+from the mock server: ignore it, and enter any verification code in
+frogr. The mock server records every request it gets in the log file,
+one JSON object per line.
+
+Only use builds with test hooks for development and testing, never for
+your real Flickr account.
+
+
+Running the tests
+-----------------
+
+The UI tests run frogr in a private, headless session, and drive it
+through the accessibility layer (AT-SPI) as a user would: authorizing
+an account, loading pictures and videos, editing details, tags, sets
+and groups, saving and opening projects, uploading, dropping files,
+changing preferences... All requests go to the mock Flickr server, so
+the tests don't need a network connection, and they don't touch your
+desktop session, your configuration or your Flickr account.
+
+They need a build with test hooks, installed:
+
+ $ meson setup --prefix=/tmp/frogr-test -Denable-test-hooks=true _build-test
+ $ ninja -C _build-test install
+ $ tests/ui/run-ui-tests.sh /tmp/frogr-test/bin/frogr
+
+To test the GTK 3 build, do the same with -Dgtk=gtk3, and a different
+build directory and prefix.
+
+A reduced set of tests can also be run on Wayland, in a headless mutter
+instance (input can't be simulated there, so only some steps are run):
+
+ $ FROGR_TEST_WAYLAND=1 tests/ui/run-ui-tests.sh /tmp/frogr-test/bin/frogr
+
+Each step prints PASS or FAIL. The steps depend on each other, so once
+one fails the rest are skipped. At the end, the script prints the work
+directory, where you'll find screenshots of the main steps, frogr's log
+(frogr.log) and the requests the mock server got. When a step fails, a
+screenshot and a dump of the accessibility tree are saved there too.
+
+Useful environment variables:
+
+ FROGR_TEST_WORKDIR=DIR     Use DIR as the work directory.
+ FROGR_TEST_WRAPPER=CMD     Run frogr under CMD (e.g. "valgrind").
+ FROGR_TEST_VERBOSE=1       Report slow waits and commands.
+ FROGR_TEST_ON_FAILURE=FILE Run the Python code in FILE inside the test
+                            session when a step fails, with frogr still
+                            running.
+
+See tests/ui/README.md for more details.
+
+The CI (.gitlab-ci.yml) builds the main configurations and runs the UI
+tests with both GTK 4 and GTK 3, so please run them for both before
+submitting changes that affect the UI.
+
+
+Flatpak
+-------
+
+The flatpak/ directory has the manifests for a stable build (from a
+fixed commit, on the GNOME runtime from Flathub) and a nightly one (from
+the main branch, on the GNOME nightly runtime). To build and install the
+stable one locally, with flatpak-builder (on the host, not in a toolbox),
+first make sure Flathub is available for your user, since that's where
+the runtime will be installed from:
+
+ $ flatpak remote-add --user --if-not-exists flathub \
+       https://dl.flathub.org/repo/flathub.flatpakrepo
+ $ flatpak-builder --user --install --install-deps-from=flathub \
+       --force-clean _flatpak flatpak/org.gnome.frogr.json
+ $ flatpak run org.gnome.frogr
+
+If flatpak-builder isn't installed, it's also available from Flathub as
+org.flatpak.Builder: use "flatpak run org.flatpak.Builder" instead.
+
+The nightly one needs the gnome-nightly remote instead
+(https://nightly.gnome.org/gnome-nightly.flatpakrepo).
+
+
+Code layout
+-----------
+
+src/            The application. Most of the code is shared by the GTK 4
+                and GTK 3 builds.
+src/gtk4/       Implementations of the widgets that are too different
+src/gtk3/       between GTK versions (picture grid, check lists, tag
+                entry, message dialogs and file choosers), behind the
+                shared headers in src/ (frogr-picture-grid.h, ...).
+src/frogr-gtk-compat.{h,c}
+                Helpers for the APIs that changed between GTK 3 and
+                GTK 4. This is the only place where GTK_CHECK_VERSION()
+                may be used: everywhere else, use these helpers or the
+                widgets above.
+src/flicksoup/  The library that implements the Flickr API.
+data/           UI files, icons, desktop file, metadata and man page.
+help/           User documentation (Mallard).
+po/             Translations.
+tests/ui/       UI tests.
+flatpak/        Flatpak manifests.
+
+The build defines GDK_VERSION_MIN_REQUIRED and GDK_VERSION_MAX_ALLOWED
+as the minimum supported version of GTK (4.18, or 3.24), so using newer
+APIs causes warnings at build time. If you need something newer, look it
+up at runtime (see frogr_settings_set_prefer_dark_theme() for an
+example).
+
+When adding translatable strings to a new file, add it to
+po/POTFILES.in.
