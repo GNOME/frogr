@@ -8,29 +8,42 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: frogr master\n"
-"Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/frogr/issues\n"
-"POT-Creation-Date: 2024-01-01 15:44+0000\n"
-"PO-Revision-Date: 2024-01-05 10:42+0100\n"
+"Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/frogr/issues/\n"
+"POT-Creation-Date: 2026-12-08 19:50+0000\n"
+"PO-Revision-Date: 2026-12-10 22:25+0100\n"
 "Last-Translator: Martin Srebotnjak <miles@filmsi.net>\n"
 "Language-Team: Slovenian GNOME Translation Team <gnome-si@googlegroups.com>\n"
 "Language: sl_SI\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=4; plural=(n%100==1 ? 1 : n%100==2 ? 2 : n%100==3 || n"
-"%100==4 ? 3 : 0);\n"
+"Plural-Forms: nplurals=4; plural=(n%100==1 ? 1 : n%100==2 ? 2 : n%100==3 || "
+"n%100==4 ? 3 : 0);\n"
 "X-Poedit-SourceCharset: utf-8\n"
-"X-Generator: Poedit 2.2.1\n"
+"X-Generator: Poedit 3.8\n"
 
-#: data/org.gnome.frogr.appdata.xml.in:7 data/org.gnome.frogr.desktop.in.in:5
+#: data/org.gnome.frogr.desktop.in.in:4 data/org.gnome.frogr.metainfo.xml.in:7
 msgid "frogr"
 msgstr "frogr"
 
-#: data/org.gnome.frogr.appdata.xml.in:8
+#: data/org.gnome.frogr.desktop.in.in:5
+msgid "frogr: a Flickr Remote Organizer for GNOME"
+msgstr "frogr: usklajevalnik Flickr za GNOME"
+
+#: data/org.gnome.frogr.desktop.in.in:6
+msgid "Upload and organize photos in Flickr accounts"
+msgstr "Pošiljanje in organiziranje slik na računih Flickr"
+
+#. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
+#: data/org.gnome.frogr.desktop.in.in:8
+msgid "Flickr;Image;Picture;Photo;Video;Uploader;"
+msgstr "Flickr;slika;fotografija;foto;video;pošiljalnik;video;photo;"
+
+#: data/org.gnome.frogr.metainfo.xml.in:8
 msgid "A flickr uploader for GNOME"
 msgstr "Usklajevalnik Flickr za GNOME"
 
-#: data/org.gnome.frogr.appdata.xml.in:10
+#: data/org.gnome.frogr.metainfo.xml.in:10
 msgid ""
 "frogr allows users to manage their accounts on the Flickr photo hosting "
 "service with a simple and direct interface."
@@ -38,7 +51,7 @@ msgstr ""
 "Program frogr omogoča uporabnikom upravljanje z računi Flickr prek "
 "enostavnega in preglednega vmesnika."
 
-#: data/org.gnome.frogr.appdata.xml.in:14
+#: data/org.gnome.frogr.metainfo.xml.in:14
 msgid ""
 "It supports all the basic Flickr features, including uploading pictures, "
 "adding descriptions, setting tags and managing sets and groups pools."
@@ -46,79 +59,64 @@ msgstr ""
 "Podpira vse osnovne zmožnosti spletišča Flickr, vključno s pošiljanjem slik, "
 "dodajanjem opisa, nastavljanje oznak in urejanje skupin."
 
-#: data/org.gnome.frogr.appdata.xml.in:25
+#: data/org.gnome.frogr.metainfo.xml.in:25
 msgid "Screenshot of frogr"
 msgstr "Zaslonska slika programa frogr"
 
-#: data/org.gnome.frogr.appdata.xml.in:32
+#: data/org.gnome.frogr.metainfo.xml.in:33
 msgid "Mario Sanchez Prada"
 msgstr "Mario Sanchez Prada"
 
-#: data/org.gnome.frogr.desktop.in.in:6
-msgid "frogr: a Flickr Remote Organizer for GNOME"
-msgstr "frogr: usklajevalnik Flickr za GNOME"
-
-#: data/org.gnome.frogr.desktop.in.in:7
-msgid "Upload and organize photos in Flickr accounts"
-msgstr "Pošiljanje in organiziranje slik na računih Flickr"
-
-#. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
-#: data/org.gnome.frogr.desktop.in.in:9
-msgid "Flickr;Image;Picture;Photo;Video;Uploader;"
-msgstr "Flickr;slika;fotografija;foto;video;pošiljalnik;video;photo;"
-
-#: src/frogr-about-dialog.c:43
+#: src/frogr-about-dialog.c:39
 msgid "A Flickr Remote Organizer for GNOME\n"
 msgstr "Oddaljeni usklajevalnik Flickr za GNOME\n"
 
-#: src/frogr-about-dialog.c:70
+#: src/frogr-about-dialog.c:61
 msgid "translator-credits"
 msgstr ""
 "Matej Urbančič <mateju@svn.gnome.org>\n"
 "Saša Batistič"
 
-#: src/frogr-add-tags-dialog.c:187 src/frogr-add-to-group-dialog.c:522
-#: src/frogr-add-to-set-dialog.c:523 src/frogr-auth-dialog.c:155
-#: src/frogr-create-new-set-dialog.c:302 src/frogr-details-dialog.c:1201
-#: src/frogr-main-view.c:1486 src/frogr-main-view.c:1559
-#: src/frogr-main-view.c:1611 src/frogr-settings-dialog.c:966
+#. Create widgets
+#: src/frogr-add-tags-dialog.c:187 src/frogr-add-to-group-dialog.c:260
+#: src/frogr-add-to-set-dialog.c:261 src/frogr-auth-dialog.c:130
+#: src/frogr-create-new-set-dialog.c:302 src/frogr-details-dialog.c:1122
+#: src/frogr-main-view.c:357 src/frogr-settings-dialog.c:929
+#: src/gtk3/frogr-dialogs.c:61 src/gtk3/frogr-dialogs.c:164
+#: src/gtk4/frogr-dialogs.c:186
 msgid "_Cancel"
 msgstr "_Prekliči"
 
-#: src/frogr-add-tags-dialog.c:189 src/frogr-add-to-group-dialog.c:524
-#: src/frogr-add-to-set-dialog.c:525 src/frogr-create-new-set-dialog.c:304
+#: src/frogr-add-tags-dialog.c:188 src/frogr-add-to-group-dialog.c:261
+#: src/frogr-add-to-set-dialog.c:262 src/frogr-create-new-set-dialog.c:303
 msgid "_Add"
 msgstr "_Dodaj"
 
-#: src/frogr-add-tags-dialog.c:199
+#: src/frogr-add-tags-dialog.c:194
 msgid "Enter a spaces separated list of tags:"
 msgstr "Vnesite oznake ločene s presledki:"
 
-#: src/frogr-add-tags-dialog.c:227
+#: src/frogr-add-tags-dialog.c:220
 msgid "Add Tags"
 msgstr "Dodaj oznako"
 
-#: src/frogr-add-to-group-dialog.c:147
+#: src/frogr-add-to-group-dialog.c:265
 msgid "Name"
 msgstr "Ime"
 
-#: src/frogr-add-to-group-dialog.c:162 src/frogr-add-to-set-dialog.c:163
-msgid "Elements"
-msgstr "Predmeti"
-
-#: src/frogr-add-to-group-dialog.c:577
+#: src/frogr-add-to-group-dialog.c:289
 msgid "Add to Groups"
 msgstr "Dodaj skupinam"
 
-#: src/frogr-add-to-set-dialog.c:148
+#: src/frogr-add-to-set-dialog.c:266
 msgid "Title"
 msgstr "Naslov"
 
-#: src/frogr-add-to-set-dialog.c:578
+#: src/frogr-add-to-set-dialog.c:290
 msgid "Add to Sets"
 msgstr "Dodaj naborom"
 
-#: src/frogr-auth-dialog.c:59
+#: src/frogr-auth-dialog.c:51
 #, c-format
 msgid ""
 "Please press the button to authorize %s and then come back to complete the "
@@ -127,22 +125,22 @@ msgstr ""
 "Pritisnite gumb za overitev %s in se vrnite na to okno za dokončanje "
 "opravila."
 
-#: src/frogr-auth-dialog.c:63 src/frogr-auth-dialog.c:151
-#: src/frogr-controller.c:2217
+#: src/frogr-auth-dialog.c:128 src/frogr-controller.c:2199
 #, c-format
 msgid "Authorize %s"
 msgstr "Pooblasti %s"
 
-#: src/frogr-auth-dialog.c:157 src/frogr-settings-dialog.c:968
+#: src/frogr-auth-dialog.c:131 src/frogr-settings-dialog.c:930
+#: src/gtk3/frogr-dialogs.c:138 src/gtk4/frogr-dialogs.c:160
 msgid "_Close"
 msgstr "_Zapri"
 
 #. Description label
-#: src/frogr-auth-dialog.c:169
+#: src/frogr-auth-dialog.c:139
 msgid "Enter verification code:"
 msgstr "Vnos kode za overitev:"
 
-#: src/frogr-auth-dialog.c:226
+#: src/frogr-auth-dialog.c:193
 msgid "Invalid verification code"
 msgstr "Neveljavna overitvena koda "
 
@@ -342,58 +340,58 @@ msgstr ""
 msgid "An error happened: %s."
 msgstr "Prišlo je do napake: %s."
 
-#: src/frogr-controller.c:873
+#: src/frogr-controller.c:855
 msgid "Authorization failed (timed out)"
 msgstr "Overitev je spodletela (zakasnela)"
 
-#: src/frogr-controller.c:921
+#: src/frogr-controller.c:903
 #, c-format
 msgid "Retrying Upload (attempt %d/%d)…"
 msgstr "Ponovno prejemanje (poskus %d/%d) ..."
 
-#: src/frogr-controller.c:926
+#: src/frogr-controller.c:908
 #, c-format
 msgid "Uploading '%s'…"
 msgstr "Pošiljanje '%s'..."
 
-#: src/frogr-controller.c:2173
+#: src/frogr-controller.c:2155
 msgid "Updating credentials…"
 msgstr "Posodabljanje poveril ..."
 
-#: src/frogr-controller.c:2178
+#: src/frogr-controller.c:2160
 msgid "Retrieving data for authorization…"
 msgstr "Pridobivanje podatkov za overitev ..."
 
-#: src/frogr-controller.c:2183
+#: src/frogr-controller.c:2165
 msgid "Finishing authorization…"
 msgstr "Zaključevanje overitve ..."
 
-#: src/frogr-controller.c:2188
+#: src/frogr-controller.c:2170
 msgid "Retrieving list of sets…"
 msgstr "Pridobivanje seznama naborov ..."
 
-#: src/frogr-controller.c:2193
+#: src/frogr-controller.c:2175
 msgid "Retrieving list of groups…"
 msgstr "Pridobivanje seznama skupin ..."
 
-#: src/frogr-controller.c:2198
+#: src/frogr-controller.c:2180
 msgid "Retrieving list of tags…"
 msgstr "Pridobivanje seznama oznak ..."
 
-#: src/frogr-controller.c:2223
+#: src/frogr-controller.c:2205
 #, c-format
 msgid "Fetching information"
 msgstr "Pridobivanje podrobnosti"
 
-#: src/frogr-controller.c:2327
+#: src/frogr-controller.c:2309
 msgid "No sets found"
 msgstr "Ni najdenih naborov"
 
-#: src/frogr-controller.c:2352
+#: src/frogr-controller.c:2334
 msgid "No groups found"
 msgstr "Ni najdenih skupin"
 
-#: src/frogr-controller.c:2910
+#: src/frogr-controller.c:2893
 #, c-format
 msgid ""
 "You need to properly authorize %s before uploading any pictures to Flickr.\n"
@@ -402,166 +400,166 @@ msgstr ""
 "%s mora biti pred pošiljanjem na Flickr overjen.\n"
 "Dovoljenje je treba znova preveriti."
 
-#: src/frogr-controller.c:2919
+#: src/frogr-controller.c:2902
 #, c-format
 msgid "You need to be connected before uploading any pictures to Flickr."
 msgstr "Pred pošiljanjem slik na Flickr mora biti račun overjen."
 
-#: src/frogr-controller.c:2936
+#: src/frogr-controller.c:2919
 msgid "Uploading Pictures"
 msgstr "Pošiljanje slik"
 
-#: src/frogr-controller.c:2981
+#: src/frogr-controller.c:2964
 #, c-format
 msgid "Error opening project file"
 msgstr "Napaka med odpiranjem datoteke projekta"
 
 #. This shows a dialog notifying the problem to the user
-#: src/frogr-create-new-set-dialog.c:142 src/frogr-details-dialog.c:1040
+#: src/frogr-create-new-set-dialog.c:143 src/frogr-details-dialog.c:972
 msgid "Missing data required"
 msgstr "Zahtevani so manjkajoči podatki"
 
-#: src/frogr-create-new-set-dialog.c:319
+#: src/frogr-create-new-set-dialog.c:313
 msgid "Title:"
 msgstr "Naslov:"
 
-#: src/frogr-create-new-set-dialog.c:330
+#: src/frogr-create-new-set-dialog.c:322
 msgid "Description:"
 msgstr "Opis:"
 
-#: src/frogr-create-new-set-dialog.c:355
+#: src/frogr-create-new-set-dialog.c:339
 msgid "Fill Pictures Details with Title and Description"
 msgstr "Izpolni podrobnosti slike s podatki naslova in opisa"
 
-#: src/frogr-create-new-set-dialog.c:383
+#: src/frogr-create-new-set-dialog.c:365
 msgid "Create New Set"
 msgstr "Ustvari nov nabor"
 
-#: src/frogr-details-dialog.c:89 src/frogr-settings-dialog.c:97
+#: src/frogr-details-dialog.c:88 src/frogr-settings-dialog.c:98
 msgid "Default (as specified in Flickr)"
 msgstr "Privzeto (kot je določeno na spletišču Flickr)"
 
-#: src/frogr-details-dialog.c:90 src/frogr-settings-dialog.c:98
+#: src/frogr-details-dialog.c:89 src/frogr-settings-dialog.c:99
 msgid "All rights reserved"
 msgstr "Vse pravice pridržane"
 
-#: src/frogr-details-dialog.c:91 src/frogr-settings-dialog.c:99
+#: src/frogr-details-dialog.c:90 src/frogr-settings-dialog.c:100
 msgid "CC Attribution-NonCommercial-ShareAlike"
 msgstr "Dovoljenje CC – nekomercialno – objavljanje pod istimi pogoji"
 
-#: src/frogr-details-dialog.c:92 src/frogr-settings-dialog.c:100
+#: src/frogr-details-dialog.c:91 src/frogr-settings-dialog.c:101
 msgid "CC Attribution-NonCommercial"
 msgstr "Dovoljenje CC – nekomercialna raba"
 
-#: src/frogr-details-dialog.c:93 src/frogr-settings-dialog.c:101
+#: src/frogr-details-dialog.c:92 src/frogr-settings-dialog.c:102
 msgid "CC Attribution-NonCommercial-NoDerivs"
 msgstr "Dovoljenje CC – nekomercialna raba – brez predelav"
 
 # Nekomercialno (Noncommercial)
 # Brez predelav (No Derivative Works)
 # Deljenje pod istimi pogoji (Share Alike)
-#: src/frogr-details-dialog.c:94 src/frogr-settings-dialog.c:102
+#: src/frogr-details-dialog.c:93 src/frogr-settings-dialog.c:103
 msgid "CC Attribution"
 msgstr "Dovoljenje CC"
 
-#: src/frogr-details-dialog.c:95 src/frogr-settings-dialog.c:103
+#: src/frogr-details-dialog.c:94 src/frogr-settings-dialog.c:104
 msgid "CC Attribution-ShareAlike"
 msgstr "Dovoljenje CC – objavljanje pod istimi pogoji"
 
-#: src/frogr-details-dialog.c:96 src/frogr-settings-dialog.c:104
+#: src/frogr-details-dialog.c:95 src/frogr-settings-dialog.c:105
 msgid "CC Attribution-NoDerivs"
 msgstr "Dovoljenje CC – brez predelav"
 
-#: src/frogr-details-dialog.c:175
+#: src/frogr-details-dialog.c:172
 msgid "Open with image viewer"
 msgstr "Odpri s pregledovalnikom slik"
 
-#: src/frogr-details-dialog.c:196
+#: src/frogr-details-dialog.c:192
 msgid "_Title:"
 msgstr "_Naslov:"
 
-#: src/frogr-details-dialog.c:208
+#: src/frogr-details-dialog.c:202
 msgid "_Description:"
 msgstr "_Opis:"
 
-#: src/frogr-details-dialog.c:235
+#: src/frogr-details-dialog.c:221
 msgid "Ta_gs:"
 msgstr "Ozna_ke:"
 
-#: src/frogr-details-dialog.c:262
+#: src/frogr-details-dialog.c:244
 msgid "Visibility"
 msgstr "Vidnost"
 
-#: src/frogr-details-dialog.c:273 src/frogr-settings-dialog.c:204
+#: src/frogr-details-dialog.c:254 src/frogr-settings-dialog.c:207
 msgid "_Private"
 msgstr "_Zasebno"
 
-#: src/frogr-details-dialog.c:278 src/frogr-settings-dialog.c:207
+#: src/frogr-details-dialog.c:258 src/frogr-settings-dialog.c:210
 msgid "P_ublic"
 msgstr "_Javno"
 
-#: src/frogr-details-dialog.c:292 src/frogr-settings-dialog.c:218
+#: src/frogr-details-dialog.c:268 src/frogr-settings-dialog.c:219
 msgid "_Family"
 msgstr "_Družina"
 
-#: src/frogr-details-dialog.c:297 src/frogr-settings-dialog.c:220
+#: src/frogr-details-dialog.c:272 src/frogr-settings-dialog.c:221
 msgid "F_riends"
 msgstr "_Prijatelji"
 
-#: src/frogr-details-dialog.c:314
+#: src/frogr-details-dialog.c:287
 msgid "Content Type"
 msgstr "Vrsta vsebine"
 
-#: src/frogr-details-dialog.c:323 src/frogr-settings-dialog.c:247
+#: src/frogr-details-dialog.c:295 src/frogr-settings-dialog.c:246
 msgid "P_hoto"
 msgstr "_Fotografija"
 
-#: src/frogr-details-dialog.c:328 src/frogr-settings-dialog.c:249
+#: src/frogr-details-dialog.c:299 src/frogr-settings-dialog.c:248
 msgid "Scree_nshot"
 msgstr "_Zaslonska slika"
 
-#: src/frogr-details-dialog.c:333 src/frogr-settings-dialog.c:251
+#: src/frogr-details-dialog.c:303 src/frogr-settings-dialog.c:250
 msgid "Oth_er"
 msgstr "Dru_go"
 
-#: src/frogr-details-dialog.c:350
+#: src/frogr-details-dialog.c:317
 msgid "Safety Level"
 msgstr "Raven varnosti"
 
-#: src/frogr-details-dialog.c:359 src/frogr-settings-dialog.c:277
+#: src/frogr-details-dialog.c:325 src/frogr-settings-dialog.c:272
 msgid "S_afe"
 msgstr "_Varno"
 
-#: src/frogr-details-dialog.c:364 src/frogr-settings-dialog.c:279
+#: src/frogr-details-dialog.c:329 src/frogr-settings-dialog.c:274
 msgid "_Moderate"
 msgstr "Zme_rno"
 
-#: src/frogr-details-dialog.c:369 src/frogr-settings-dialog.c:281
+#: src/frogr-details-dialog.c:333 src/frogr-settings-dialog.c:276
 msgid "Restr_icted"
 msgstr "_Omejeno"
 
-#: src/frogr-details-dialog.c:383
+#: src/frogr-details-dialog.c:345
 msgid "License Type"
 msgstr "Vrsta dovoljenja"
 
-#: src/frogr-details-dialog.c:408
+#: src/frogr-details-dialog.c:369
 msgid "Other Properties"
 msgstr "Druge lastnosti"
 
-#: src/frogr-details-dialog.c:417
+#: src/frogr-details-dialog.c:377
 msgid "_Show Up in Global Search Results"
 msgstr "_Pokaži v splošnih rezultatih iskanja"
 
-#: src/frogr-details-dialog.c:422
+#: src/frogr-details-dialog.c:381
 msgid "Set Geo_location Information"
 msgstr "Pošlji _geolocirane podatke"
 
-#: src/frogr-details-dialog.c:427
+#: src/frogr-details-dialog.c:385
 msgid "Replace 'Date Posted' with 'Date Taken'"
 msgstr "Zamenjaj »datum objave« z »datumom prevzema«"
 
 #. Visually indicate how many pictures are being edited
-#: src/frogr-details-dialog.c:519
+#: src/frogr-details-dialog.c:475
 #, c-format
 msgid "(%d Picture)"
 msgid_plural "(%d Pictures)"
@@ -570,15 +568,15 @@ msgstr[1] "(%d slika)"
 msgstr[2] "(%d sliki)"
 msgstr[3] "(%d slike)"
 
-#: src/frogr-details-dialog.c:590
+#: src/frogr-details-dialog.c:546
 msgid "An error happened trying to load the picture"
 msgstr "Prišlo je do napake med nalaganjem slike"
 
-#: src/frogr-details-dialog.c:1202 data/gtkbuilder/frogr-menu-bar.ui:68
+#: src/frogr-details-dialog.c:1123 data/gtkbuilder/frogr-menu-bar.ui:68
 msgid "_Edit"
 msgstr "_Uredi"
 
-#: src/frogr-details-dialog.c:1230
+#: src/frogr-details-dialog.c:1149
 msgid "Edit Picture Details"
 msgstr "Urejanje podrobnosti slike"
 
@@ -621,112 +619,107 @@ msgstr ""
 msgid "Flickr Remote Organizer"
 msgstr "Oddaljeni organizator Flickr."
 
+#: src/frogr-main-view.c:464
+msgid "No pictures loaded"
+msgstr "Ni naloženih slik"
+
+#: src/frogr-main-view.c:466
+msgid ""
+"Press the <b>\"Add\"</b> button on the toolbar to load pictures into this "
+"window."
+msgstr "Pritisnite na gumb <b>»Dodaj«</b> za nalaganje slik v to okno."
+
+#: src/frogr-main-view.c:468
+msgid ""
+"Once you're ready, press the <b>\"Upload\"</b> button to upload your "
+"pictures to Flickr."
+msgstr ""
+"Ko je vse pripravljeno, pritisnite na gumb <b>»Pošlji«</b> za pošiljanje "
+"slik na Flickr."
+
 #. First create the left side buttons
-#: src/frogr-main-view.c:596 src/frogr-main-view.c:690
+#. Toolbar
+#: src/frogr-main-view.c:578 src/frogr-main-view.c:648
 msgid "Open"
 msgstr "Odpri"
 
-#: src/frogr-main-view.c:596 src/frogr-main-view.c:690
+#: src/frogr-main-view.c:578 src/frogr-main-view.c:648
 msgid "Open Existing Project"
 msgstr "Odpri obstoječi projekt"
 
-#: src/frogr-main-view.c:597 src/frogr-main-view.c:693
+#: src/frogr-main-view.c:579 src/frogr-main-view.c:651
 msgid "Add"
 msgstr "Dodaj"
 
-#: src/frogr-main-view.c:598 src/frogr-main-view.c:694
+#: src/frogr-main-view.c:580 src/frogr-main-view.c:652
 msgid "Remove"
 msgstr "Odstrani"
 
-#: src/frogr-main-view.c:599 src/frogr-main-view.c:696
+#: src/frogr-main-view.c:581 src/frogr-main-view.c:654
 msgid "Upload"
 msgstr "Pošlji"
 
+#: src/frogr-main-view.c:599
+msgid "Main Menu"
+msgstr "Glavni meni"
+
 #. Save project item
-#: src/frogr-main-view.c:631 src/frogr-main-view.c:691
+#: src/frogr-main-view.c:605 src/frogr-main-view.c:649
 msgid "Save"
 msgstr "Shrani"
 
-#: src/frogr-main-view.c:631 src/frogr-main-view.c:691
+#: src/frogr-main-view.c:605 src/frogr-main-view.c:649
 msgid "Save Current Project"
 msgstr "Shrani trenutni projekt"
 
 #. Create the submenu and insert it in the right section
-#: src/frogr-main-view.c:1012
+#: src/frogr-main-view.c:963
 msgid "Accounts"
 msgstr "Računi"
 
 #. String showind the date and time a picture was taken
-#: src/frogr-main-view.c:1363
+#: src/frogr-main-view.c:997
 #, c-format
 msgid "Taken: %s"
 msgstr "Posneto: %s"
 
-#: src/frogr-main-view.c:1367
+#: src/frogr-main-view.c:1001
 #, c-format
 msgid "File size: %s"
 msgstr "Velikost datoteke: %s"
 
-#: src/frogr-main-view.c:1483
-msgid "Select File"
-msgstr "Izbor datoteke"
+#: src/frogr-main-view.c:1137
+#, c-format
+msgid ""
+"A project named “%s” already exists.\n"
+"Do you want to replace it?"
+msgstr ""
+"Projekt z imenom »%s« že obstaja.\n"
+"Ali ga želite nadomestiti?"
 
-#: src/frogr-main-view.c:1487 src/frogr-main-view.c:1612
-msgid "_Open"
-msgstr "_Odpri"
+#: src/frogr-main-view.c:1141
+msgid "_Replace"
+msgstr "_Zamenjaj"
 
-#: src/frogr-main-view.c:1496
-msgid "Frogr Project Files"
-msgstr "Datoteke projekta Frogr"
-
-#: src/frogr-main-view.c:1556
-msgid "Select Destination"
-msgstr "Izbor cilja"
-
-#: src/frogr-main-view.c:1560 data/gtkbuilder/frogr-menu-bar.ui:19
-#: data/gtkbuilder/frogr-menu-button.ui:12
-msgid "_Save"
-msgstr "_Shrani"
-
-#: src/frogr-main-view.c:1563
-msgid "Untitled Project.frogr"
-msgstr "neimenovan projekt.frogr"
-
-#: src/frogr-main-view.c:1608
-msgid "Select a Picture"
-msgstr "Izberi sliko"
-
-#: src/frogr-main-view.c:1635
-msgid "All Files"
-msgstr "Vse datoteke"
-
-#: src/frogr-main-view.c:1638
-msgid "Image Files"
-msgstr "Slikovne datoteke"
-
-#: src/frogr-main-view.c:1642
-msgid "Video Files"
-msgstr "Video datoteke"
-
-#: src/frogr-main-view.c:1664
+#: src/frogr-main-view.c:1170
 msgid "You don't have any picture added yet"
 msgstr "Ni še dodanih slik"
 
-#: src/frogr-main-view.c:1677
+#: src/frogr-main-view.c:1183
 msgid "You need to select some pictures first"
 msgstr "Najprej je treba izbrati nekaj slik"
 
-#: src/frogr-main-view.c:2046
+#: src/frogr-main-view.c:1490
 msgid "Not connected to Flickr"
 msgstr "Ni povezave s spletiščem Flickr"
 
 #. Login string, showing the user is PRO (second '%s') if so.
-#: src/frogr-main-view.c:2056
+#: src/frogr-main-view.c:1500
 #, c-format
 msgid "Connected as %s%s"
 msgstr "Povezava je ustvarjena za %s%s"
 
-#: src/frogr-main-view.c:2057
+#: src/frogr-main-view.c:1501
 msgid " (PRO account)"
 msgstr "(PRO račun)"
 
@@ -735,7 +728,7 @@ msgstr "(PRO račun)"
 #. till the end of the month, in a CURRENT / MAX fashion.
 #. The '-' at the beginning is just a separator, since more
 #. blocks of text will be shown in the status bar too.
-#: src/frogr-main-view.c:2081
+#: src/frogr-main-view.c:1525
 #, c-format
 msgid " - %s / %s remaining"
 msgstr " - še %s / %s"
@@ -743,7 +736,7 @@ msgstr " - še %s / %s"
 #. Will show in the status bar the amount of pictures and data
 #. (in KB, MB or GB) that would be uploaded as the sum of the
 #. sizes for every picture loaded in the application
-#: src/frogr-main-view.c:2104
+#: src/frogr-main-view.c:1548
 #, c-format
 msgid " - %d file to upload (%s)"
 msgid_plural " - %d files to upload (%s)"
@@ -752,7 +745,7 @@ msgstr[1] " - %d datoteka za pošiljanje (%s)"
 msgstr[2] " - %d datoteki za pošiljanje (%s)"
 msgstr[3] " - %d datoteke za pošiljanje (%s)"
 
-#: src/frogr-settings-dialog.c:189
+#: src/frogr-settings-dialog.c:195
 msgid "Default Visibility"
 msgstr "Privzeta vidljivost"
 
@@ -760,93 +753,139 @@ msgstr "Privzeta vidljivost"
 msgid "Default Content Type"
 msgstr "Privzeta vrsta vsebine"
 
-#: src/frogr-settings-dialog.c:265
+#: src/frogr-settings-dialog.c:262
 msgid "Default Safety Level"
 msgstr "P_rivzeta varnostna raven"
 
-#: src/frogr-settings-dialog.c:294
+#: src/frogr-settings-dialog.c:288
 msgid "Default License"
 msgstr "Privzeto dovoljenje"
 
-#: src/frogr-settings-dialog.c:323
+#: src/frogr-settings-dialog.c:314
 msgid "Other Defaults"
 msgstr "Drugo privzeto"
 
-#: src/frogr-settings-dialog.c:335
+#: src/frogr-settings-dialog.c:324
 msgid "_Show Pictures in Global Search Results"
 msgstr "_Pokaži slike v splošnih rezultatih iskanja"
 
-#: src/frogr-settings-dialog.c:338
+#: src/frogr-settings-dialog.c:327
 msgid "Set Geo_location Information for Pictures"
 msgstr "Pošlji _geolocirane podatke slik"
 
-#: src/frogr-settings-dialog.c:341
+#: src/frogr-settings-dialog.c:330
 msgid "Replace 'Date Posted' with 'Date Taken' for Pictures"
 msgstr "Zamenjaj »datum objave« z »datumom prevzema« za slike"
 
-#: src/frogr-settings-dialog.c:347
+#: src/frogr-settings-dialog.c:336
 msgid "_General"
 msgstr "_Splošno"
 
-#: src/frogr-settings-dialog.c:368
+#: src/frogr-settings-dialog.c:356
 msgid "Proxy Settings"
 msgstr "Nastavitve posredniškega strežnika"
 
 #. Enable proxy
-#: src/frogr-settings-dialog.c:377
+#: src/frogr-settings-dialog.c:364
 msgid "_Enable HTTP Proxy"
 msgstr "_Omogoči posredovalni strežnik"
 
-#: src/frogr-settings-dialog.c:389
+#: src/frogr-settings-dialog.c:374
 msgid "_Host:"
 msgstr "_Gostitelj:"
 
 #. Proxy port
-#: src/frogr-settings-dialog.c:404
+#: src/frogr-settings-dialog.c:387
 msgid "_Port:"
 msgstr "_Vrata:"
 
 #. Proxy username
-#: src/frogr-settings-dialog.c:419
+#: src/frogr-settings-dialog.c:400
 msgid "U_sername:"
 msgstr "_Uporabniško ime:"
 
 #. Proxy password
-#: src/frogr-settings-dialog.c:434
+#: src/frogr-settings-dialog.c:413
 msgid "Pass_word:"
 msgstr "_Geslo:"
 
-#: src/frogr-settings-dialog.c:460
+#: src/frogr-settings-dialog.c:437
 msgid "Connec_tion"
 msgstr "Pove_zava"
 
-#: src/frogr-settings-dialog.c:479
+#: src/frogr-settings-dialog.c:455
 msgid "Other options"
 msgstr "Druge možnosti"
 
-#: src/frogr-settings-dialog.c:490
+#: src/frogr-settings-dialog.c:464
 msgid "Ena_ble Tags Auto-Completion"
 msgstr "Omogoči samodejno _dopolnjevanje oznak"
 
-#: src/frogr-settings-dialog.c:493
+#: src/frogr-settings-dialog.c:467
 msgid "_Import Tags from Pictures Metadata"
 msgstr "_Uvozi oznake iz metapodatkov slik"
 
-#: src/frogr-settings-dialog.c:497
+#: src/frogr-settings-dialog.c:471
 msgid "Use _Dark GTK Theme"
 msgstr "Uporabi _temno temo"
 
-#: src/frogr-settings-dialog.c:501
+#: src/frogr-settings-dialog.c:475
 msgid "_Keep File Extensions in Titles when Loading"
 msgstr "_Ohrani pripono datotek v naslovu med nalaganjem slik"
 
-#: src/frogr-settings-dialog.c:507
+#: src/frogr-settings-dialog.c:481
 msgid "_Misc"
 msgstr "_Razno"
 
-#: src/frogr-settings-dialog.c:1009
+#: src/frogr-settings-dialog.c:963
 msgid "Preferences"
 msgstr "Možnosti"
+
+#: src/gtk3/frogr-check-list.c:144 src/gtk4/frogr-check-list.c:311
+msgid "Elements"
+msgstr "Predmeti"
+
+#: src/gtk3/frogr-dialogs.c:190 src/gtk4/frogr-dialogs.c:213
+msgid "Select a Picture"
+msgstr "Izberi sliko"
+
+#: src/gtk3/frogr-dialogs.c:191 src/gtk3/frogr-dialogs.c:243
+#: src/gtk4/frogr-dialogs.c:213 src/gtk4/frogr-dialogs.c:265
+msgid "_Open"
+msgstr "_Odpri"
+
+#: src/gtk3/frogr-dialogs.c:213 src/gtk4/frogr-dialogs.c:237
+msgid "All Files"
+msgstr "Vse datoteke"
+
+#: src/gtk3/frogr-dialogs.c:216 src/gtk4/frogr-dialogs.c:240
+msgid "Image Files"
+msgstr "Slikovne datoteke"
+
+#: src/gtk3/frogr-dialogs.c:220 src/gtk4/frogr-dialogs.c:244
+msgid "Video Files"
+msgstr "Video datoteke"
+
+#: src/gtk3/frogr-dialogs.c:242 src/gtk4/frogr-dialogs.c:265
+msgid "Select File"
+msgstr "Izbor datoteke"
+
+#: src/gtk3/frogr-dialogs.c:251 src/gtk4/frogr-dialogs.c:270
+msgid "Frogr Project Files"
+msgstr "Datoteke projekta Frogr"
+
+#: src/gtk3/frogr-dialogs.c:268 src/gtk4/frogr-dialogs.c:289
+msgid "Select Destination"
+msgstr "Izbor cilja"
+
+#: src/gtk3/frogr-dialogs.c:269 src/gtk4/frogr-dialogs.c:289
+#: data/gtkbuilder/frogr-menu-bar.ui:19 data/gtkbuilder/frogr-menu-button.ui:12
+msgid "_Save"
+msgstr "_Shrani"
+
+#: src/gtk3/frogr-dialogs.c:271 src/gtk4/frogr-dialogs.c:290
+msgid "Untitled Project.frogr"
+msgstr "neimenovan projekt.frogr"
 
 #: data/gtkbuilder/frogr-context-menu.ui:6 data/gtkbuilder/frogr-menu-bar.ui:71
 #: data/gtkbuilder/frogr-menu-button.ui:24
@@ -887,24 +926,6 @@ msgstr "Odpri v zunanjem pregledovalniku"
 #: data/gtkbuilder/frogr-context-menu.ui:45
 msgid "_Remove Elements"
 msgstr "_Odstrani predmete"
-
-#: data/gtkbuilder/frogr-main-view.ui:51
-msgid "No pictures loaded"
-msgstr "Ni naloženih slik"
-
-#: data/gtkbuilder/frogr-main-view.ui:67
-msgid ""
-"Press the <b>\"Add\"</b> button on the toolbar to load pictures into this "
-"window."
-msgstr "Pritisnite na gumb <b>»Dodaj«</b> za nalaganje slik v to okno."
-
-#: data/gtkbuilder/frogr-main-view.ui:83
-msgid ""
-"Once you're ready, press the <b>\"Upload\"</b> button to upload your "
-"pictures to Flickr."
-msgstr ""
-"Ko je vse pripravljeno, pritisnite na gumb <b>»Pošlji«</b> za pošiljanje "
-"slik na Flickr."
 
 #: data/gtkbuilder/frogr-menu-bar.ui:7 data/gtkbuilder/frogr-menu-button.ui:6
 msgid "Aut_horize Account…"
