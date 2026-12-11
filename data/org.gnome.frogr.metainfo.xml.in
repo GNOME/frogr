@@ -30,7 +30,7 @@
     <id>frogr.desktop</id>
   </provides>
   <project_group>GNOME</project_group>
-  <developer_name translatable="no">Mario Sanchez Prada</developer_name>
+  <developer_name translate="no">Mario Sanchez Prada</developer_name>
   <update_contact>msanchez@gnome.org</update_contact>
   <url type="homepage">https://wiki.gnome.org/Apps/Frogr</url>
   <url type="bugtracker">https://gitlab.gnome.org/GNOME/frogr/-/work_items</url>
