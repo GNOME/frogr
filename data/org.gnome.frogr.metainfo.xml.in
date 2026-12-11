@@ -41,6 +41,16 @@
   <translation type="gettext">frogr</translation>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="1.9" date="2026-12-11">
+      <url>https://gitlab.gnome.org/GNOME/frogr/blob/master/NEWS</url>
+      <artifacts>
+        <artifact type="source">
+          <location>https://download.gnome.org/sources/frogr/1.9/frogr-1.9.tar.xz</location>
+          <checksum type="sha256">e017952bf001116a3641db0a53ffb00abae5df4cafad9feffb85c1b103be3c9c</checksum>
+          <size type="download">2300400</size>
+        </artifact>
+      </artifacts>
+    </release>
     <release version="1.8.1" date="2024-01-03">
       <url>https://gitlab.gnome.org/GNOME/frogr/blob/master/NEWS</url>
       <artifacts>
