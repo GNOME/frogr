@@ -11,6 +11,7 @@ Jordi Mas <jmas@softcatala.org>
 cs (Czech translation)
 ----------------------
 Marek Černocký <marek@manet.cz>
+Daniel Rusek <mail@asciiwolf.com>
 
 da (Danish)
 -----------
@@ -24,6 +25,7 @@ Mario Blättermann <mariobl@gnome.org>
 Christian Kirbach <christian.kirbach@gmail.com>
 Wolfgang Stöggl <c72578@yahoo.de>
 Florian Heiser <gnu.l10n.de@gmail.com>
+Jürgen Benvenuti <jbenvenuti@gnome.org>
 
 el (Greek)
 ----------
@@ -59,6 +61,7 @@ Alexandre Franke <alexandre.franke@gmail.com>
 Claude Paroz <claude@2xlibre.net>
 Bruno Brouard <annoa.b@gmail.com>
 Alain Lojewski <allomervan@gmail.com>
+Guillaume Bernard <associations@guillaume-bernard.fr>
 
 fur (Friulian)
 --------------
@@ -67,6 +70,10 @@ Fabio Tomat <f.t.public@gmail.com>
 gl (Galician)
 -------------
 Fran Diéguez <frandieguez@ubuntu.com>
+
+hi (Hindi)
+----------
+Scrambled 777 <weblate.scrambled777@simplelogin.com>
 
 hu (Hungarian)
 --------------
@@ -90,6 +97,14 @@ ja (Japanese)
 -------------
 Jiro Matsuzawa <jmatsuzawa@gnome.org>
 
+ka (Georgian)
+-------------
+Ekaterine Papava <papava.e@gtu.ge>
+
+kk (Kazakh)
+-----------
+Baurzhan Muftakhidinov <baurthefirst@gmail.com>
+
 lv (Latvian)
 ------------
 Arvis Lācis <arvis.lacis@gmail.com>
@@ -100,10 +115,15 @@ nb (Norwegian bokmål)
 ---------------------
 Kjartan Maraas <kmaraas@gnome.org>
 
+nl (Dutch)
+----------
+Nathan Follens <nfollens@gnome.org>
+
 nn (Norwegian Nynorsk)
 ----------------------
 Kevin Brubeck Unhammer <javkalas@mm.st>
 Kjartan Maraas <kmaraas@gnome.org>
+Roy-Magne Mo <rmo@sunnmore.net>
 
 oc (Occitan)
 ------------
@@ -129,6 +149,8 @@ Gabriel F. Vilar <cogumm@gmail.com>
 Rafael Ferreira <rafael.f.f1@gmail.com>
 Enrico Nicoletto <liverig@gmail.com>
 Rafael Fontenelle <rffontenelle@gmail.com>
+Juliano de Souza Camargo <julianosc@protonmail.com>
+Álvaro Burns <ahoradocafezinho@gmail.com>
 
 ro (Romanian)
 ------------
@@ -145,10 +167,12 @@ sl (Slovenian)
 Matej Urbančič <mateju@svn.gnome.org>
 Saša Batistič <sasa.batistic@gmail.com>
 Andrej Žnidaršič <andrej.znidarsic@gmail.com>
+Martin <miles@filmsi.net>
 
 sr (Serbian)
 ------------
 Мирослав Николић <miroslavnikolic@rocketmail.com>
+Марко Костић <marko.m.kostic@gmail.com>
 
 sr@latin (Serbian)
 ------------------
@@ -182,3 +206,4 @@ tuhaihe <wangdianjin@linuxdeepin.com>
 Wylmer Wang <wantinghard@gmail.com>
 Yinghua Wang <wantinghard@gmail.com>
 YunQiang Su <wzssyqa@gmail.com>
+Luming Zh <lumingzh@qq.com>
