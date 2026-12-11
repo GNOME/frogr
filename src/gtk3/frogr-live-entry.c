@@ -1,7 +1,7 @@
 /*
  * frogr-live-entry.c -- frogr 'live' entry (autocompletion enabled, GTK 3)
  *
- * Copyright (C) 2012 Mario Sanchez Prada
+ * Copyright (C) 2012-2026 Mario Sanchez Prada
  * Authors: Mario Sanchez Prada <msanchez@gnome.org>
  *
  * This program is free software; you can redistribute it and/or
