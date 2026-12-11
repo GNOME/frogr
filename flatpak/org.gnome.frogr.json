@@ -32,7 +32,7 @@
                 {
                     "type": "git",
                     "url": "https://gitlab.gnome.org/GNOME/frogr.git",
-                    "commit": "e4b6479c02f4a76284a497295580f0b6ad80bbe8"
+                    "commit": "5ac6df657e602ce0b6320b485a38599f95347053"
                 }
             ]
         }
