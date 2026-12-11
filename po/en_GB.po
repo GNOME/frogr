@@ -18,6 +18,10 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#: data/org.gnome.frogr.desktop.in.in:4 data/org.gnome.frogr.metainfo.xml.in:7
+msgid "frogr"
+msgstr "frogr"
+
 #: data/frogr.appdata.xml.in:6 data/frogr.desktop.in.in:6
 msgid "frogr: a Flickr Remote Organizer for GNOME"
 msgstr "frogr: a Flickr Remote Organiser for GNOME"
@@ -50,6 +54,18 @@ msgstr "Upload and organise photos in Flickr accounts"
 #: data/frogr.desktop.in.in:9
 msgid "Flickr;Image;Picture;Photo;Video;Uploader;"
 msgstr "Flickr;Image;Picture;Photo;Video;Uploader;"
+
+#: data/org.gnome.frogr.metainfo.xml.in:8
+msgid "A flickr uploader for GNOME"
+msgstr "A Flickr uploader for GNOME"
+
+#: data/org.gnome.frogr.metainfo.xml.in:10
+msgid ""
+"frogr allows users to manage their accounts on the Flickr photo hosting "
+"service with a simple and direct interface."
+msgstr ""
+"frogr allows users to manage their accounts on the Flickr photo hosting "
+"service with a simple and direct interface."
 
 #: src/frogr-about-dialog.c:43
 msgid "A Flickr Remote Organizer for GNOME\n"
@@ -273,13 +289,13 @@ msgstr ""
 "Please re-authorise it"
 
 #: src/frogr-controller.c:660
-#, fuzzy
+#, c-format
 msgid ""
 "Unable to authenticate in Flickr\n"
 "Please try again."
 msgstr ""
-"Authorisation failed.\n"
-"Please try again"
+"Unable to authenticate in Flickr\n"
+"Please try again."
 
 #: src/frogr-controller.c:664
 #, c-format
@@ -297,6 +313,15 @@ msgid ""
 msgstr ""
 "Invalid verification code.\n"
 "Please try again"
+
+#: src/frogr-controller.c:666
+#, c-format
+msgid ""
+"Invalid signature.\n"
+"Please try again."
+msgstr ""
+"Invalid signature.\n"
+"Please try again."
 
 #: src/frogr-controller.c:673
 msgid ""
@@ -579,6 +604,30 @@ msgstr ""
 "Can't load file %s:\n"
 "Size of file is bigger than the maximum allowed for this account (%s)"
 
+#: src/frogr-global-defs.h:26
+msgid "Flickr Remote Organizer"
+msgstr "Flickr Remote Organiser"
+
+#: src/frogr-main-view.c:464
+msgid "No pictures loaded"
+msgstr "No pictures loaded"
+
+#: src/frogr-main-view.c:466
+msgid ""
+"Press the <b>\"Add\"</b> button on the toolbar to load pictures into this "
+"window."
+msgstr ""
+"Press the <b>\"Add\"</b> button on the toolbar to load pictures into this "
+"window."
+
+#: src/frogr-main-view.c:468
+msgid ""
+"Once you're ready, press the <b>\"Upload\"</b> button to upload your "
+"pictures to Flickr."
+msgstr ""
+"Once you're ready, press the <b>\"Upload\"</b> button to upload your "
+"pictures to Flickr."
+
 #. First create the left side buttons
 #: src/frogr-main-view.c:630 src/frogr-main-view.c:726
 msgid "Open"
@@ -607,6 +656,10 @@ msgstr "Remove Elements"
 #: src/frogr-main-view.c:633 src/frogr-main-view.c:732
 msgid "Upload"
 msgstr "Upload"
+
+#: src/frogr-main-view.c:599
+msgid "Main Menu"
+msgstr "Main Menu"
 
 #: src/frogr-main-view.c:633 src/frogr-main-view.c:732
 msgid "Upload All"
@@ -645,6 +698,19 @@ msgstr "Taken: %s"
 #, c-format
 msgid "File size: %s"
 msgstr "File size: %s"
+
+#: src/frogr-main-view.c:1137
+#, c-format
+msgid ""
+"A project named “%s” already exists.\n"
+"Do you want to replace it?"
+msgstr ""
+"A project named “%s” already exists.\n"
+"Do you want to replace it?"
+
+#: src/frogr-main-view.c:1141
+msgid "_Replace"
+msgstr "_Replace"
 
 #: src/frogr-main-view.c:1540
 msgid "Select File"
@@ -889,9 +955,17 @@ msgstr "_Open…"
 msgid "Save _As…"
 msgstr "Save _As…"
 
-#: data/gtkbuilder/frogr-menu-bar.ui:25
-msgid "A_dd Elements…"
-msgstr "A_dd Elements…"
+#: data/gtkbuilder/frogr-menu-bar.ui:31
+msgid "A_dd…"
+msgstr "A_dd…"
+
+#: data/gtkbuilder/frogr-menu-bar.ui:36
+msgid "_Remove"
+msgstr "_Remove"
+
+#: data/gtkbuilder/frogr-menu-bar.ui:41
+msgid "_Upload"
+msgstr "_Upload"
 
 #: data/gtkbuilder/frogr-menu-bar.ui:37
 msgid "_Upload All"
@@ -978,10 +1052,6 @@ msgstr "Enable _Tooltips"
 #, fuzzy
 #~ msgid "Open _Browser after Uploading Pictures"
 #~ msgstr "Open browser after uploading pictures"
-
-#, fuzzy
-#~ msgid "_Remove"
-#~ msgstr "Remove"
 
 #~ msgid "Set Title"
 #~ msgstr "Set Title"
