@@ -12,6 +12,15 @@
     the '.frogr' extension.
   * Added headless UI tests, running against a mock Flickr server (see
     tests/ui/README.md), and the 'enable-test-hooks' build option.
+  * Use the "gtk-interface-color-scheme" setting to select the dark
+    theme when available (GTK 4.20 or newer).
+  * Set 0600 permissions for the XML configuration files.
+  * Set the program name to the application ID, so that Wayland
+    compositors can match frogr's windows with its icon.
+  * Renamed the AppData file to metainfo and updated it following
+    Flathub's guidelines, with screenshots now hosted in the repository.
+  * Stopped extracting the developer name in the metainfo file as a
+    translatable string.
 
 1.8.1 (3 Jan 2024)
 ==================
