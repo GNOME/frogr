@@ -1,9 +1,9 @@
-1.9 (??)
-========
+1.9 (11 Dec 2026)
+=================
 
   * Ported to GTK 4, which is now used by default (GTK 4.18 or newer is
-    required). It's still possible to build with GTK 3.24 instead, by
-    passing -Dgtk=gtk3 to meson.
+    required). It's still possible to build with GTK 3.24 or newer
+    instead, by passing -Dgtk=gtk3 to meson.
   * Use modern widgets and dialogs when building with GTK 4: grid and
     column views, drop downs, popover menus, file and alert dialogs.
   * Removed the option to build with libsoup 2: libsoup 3 is required now.
@@ -21,6 +21,30 @@
     Flathub's guidelines, with screenshots now hosted in the repository.
   * Stopped extracting the developer name in the metainfo file as a
     translatable string.
+
+New and updated translations:
+
+  * cs (Daniel Rusek)
+  * da (Alan Mortensen)
+  * de (Jürgen Benvenuti)
+  * es (Daniel Mustieles)
+  * fi (Jiri Grönroos)
+  * fr (Guillaume Bernard)
+  * hi (Scrambled 777)
+  * hu (Balázs Úr)
+  * id (Andika Triwidada)
+  * ka (Ekaterine Papava)
+  * kk (Baurzhan Muftakhidinov)
+  * lv (Rūdolfs Mazurs)
+  * nl (Nathan Follens)
+  * nn (Roy-Magne Mo)
+  * pl (Piotr Drąg)
+  * pt_BR (Álvaro Burns, Juliano de Souza Camargo)
+  * ru (Sergej A)
+  * sl (Martin)
+  * sr (Марко Костић, Мирослав Николић)
+  * tr (Sabri Ünal)
+  * zh_CN (Luming Zh)
 
 1.8.1 (3 Jan 2024)
 ==================
