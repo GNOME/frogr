@@ -319,6 +319,15 @@ msgstr ""
 #: src/frogr-controller.c:666
 #, c-format
 msgid ""
+"Invalid signature.\n"
+"Please try again."
+msgstr ""
+"Sinatura non válida.\n"
+"Ténteo de novo."
+
+#: src/frogr-controller.c:666
+#, c-format
+msgid ""
 "Error:\n"
 "Service not available"
 msgstr ""
@@ -628,6 +637,10 @@ msgstr "Eliminar"
 msgid "Upload"
 msgstr "Subir"
 
+#: src/frogr-main-view.c:599
+msgid "Main Menu"
+msgstr "Menú principal"
+
 #. Save project item
 #: src/frogr-main-view.c:631 src/frogr-main-view.c:691
 msgid "Save"
@@ -652,6 +665,19 @@ msgstr "Capturada: %s"
 #, c-format
 msgid "File size: %s"
 msgstr "Tamaño do ficheiro: %s"
+
+#: src/frogr-main-view.c:1137
+#, c-format
+msgid ""
+"A project named “%s” already exists.\n"
+"Do you want to replace it?"
+msgstr ""
+"Xa existe un proxecto chamado «%s».\n"
+"Quere substituílo?"
+
+#: src/frogr-main-view.c:1141
+msgid "_Replace"
+msgstr "_Substituír"
 
 #: src/frogr-main-view.c:1483
 msgid "Select File"
