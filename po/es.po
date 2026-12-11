@@ -630,6 +630,10 @@ msgstr "Quitar"
 msgid "Upload"
 msgstr "Subir"
 
+#: src/frogr-main-view.c:599
+msgid "Main Menu"
+msgstr "Menú principal"
+
 #. Save project item
 #: src/frogr-main-view.c:631 src/frogr-main-view.c:691
 msgid "Save"
@@ -654,6 +658,19 @@ msgstr "Capturada: %s"
 #, c-format
 msgid "File size: %s"
 msgstr "Tamaño del archivo: %s"
+
+#: src/frogr-main-view.c:1137
+#, c-format
+msgid ""
+"A project named “%s” already exists.\n"
+"Do you want to replace it?"
+msgstr ""
+"Ya existe un proyecto llamado «%s».\n"
+"¿Quiere reemplazarlo?"
+
+#: src/frogr-main-view.c:1141
+msgid "_Replace"
+msgstr "_Reemplazar"
 
 #: src/frogr-main-view.c:1483
 msgid "Select File"
