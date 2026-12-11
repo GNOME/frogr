@@ -1,7 +1,16 @@
 image: fedora:44
 
+include:
+  # Uploads the tarball from dist-frogr to download.gnome.org when a
+  # protected tag is pushed (see the GNOME handbook's "Release Pipeline")
+  - component: "gitlab.gnome.org/GNOME/citemplates/release-service@master"
+    inputs:
+      job-stage: "release"
+      dist-job-name: "dist-frogr"
+
 stages:
   - build
+  - release
 
 before_script:
   - dnf install -y meson ninja-build git gcc glib2-devel libsoup3-devel libexif-devel libxml2-devel json-glib-devel libgcrypt-devel gtk4-devel gtk3-devel gstreamer1-devel yelp-tools gettext libgcrypt-devel itstool desktop-file-utils libappstream-glib
@@ -102,10 +111,16 @@ dist-frogr:
   only:
     - tags
   script:
-    - meson --prefix /usr --buildtype release _build .
-    - cd _build
-    - ninja dist
+    # meson dist clones the repository, which git refuses to do from a
+    # checkout owned by another user unless it's marked as safe
+    - git config --global --add safe.directory "${CI_PROJECT_DIR}"
+    - meson setup --prefix /usr --buildtype release _build .
+    - meson dist -C _build
+    # The release service uploads the tarball (and its .sha256sum) from here
+    - cp -r _build/meson-dist public-dist
   artifacts:
+    name: "${CI_JOB_NAME}-${CI_COMMIT_REF_NAME}"
+    when: always
     paths:
-      - "${CI_PROJECT_DIR}/_build/meson-dist/frogr-*.tar.xz"
+      - "public-dist"
 
