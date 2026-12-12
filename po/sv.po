@@ -1,16 +1,16 @@
 # Swedish translation for frogr.
-# Copyright © 2011-2024 Free Software Foundation, Inc.
+# Copyright © 2011-2026 Free Software Foundation, Inc.
 # This file is distributed under the same license as the frogr package.
 # Daniel Nylander <po@danielnylander.se>, 2011.
 # Josef Andersson <josef.andersson@fripost.org>, 2015, 2017.
-# Anders Jonsson <anders.jonsson@norsjovallen.se>, 2016, 2017, 2018, 2024.
+# Anders Jonsson <anders.jonsson@norsjovallen.se>, 2016, 2017, 2018, 2024, 2026.
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: frogr\n"
-"Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/frogr/issues\n"
-"POT-Creation-Date: 2024-01-01 15:44+0000\n"
-"PO-Revision-Date: 2024-01-01 21:18+0100\n"
+"Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/frogr/issues/\n"
+"POT-Creation-Date: 2026-12-11 18:48+0000\n"
+"PO-Revision-Date: 2026-12-12 21:42+0100\n"
 "Last-Translator: Anders Jonsson <anders.jonsson@norsjovallen.se>\n"
 "Language-Team: Swedish <tp-sv@listor.tp-sv.se>\n"
 "Language: sv\n"
@@ -18,19 +18,32 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Generator: Poedit 3.4.2\n"
+"X-Generator: Poedit 3.10\n"
 "X-Project-Style: gnome\n"
 "X-Poedit-SourceCharset: UTF-8\n"
 
-#: data/org.gnome.frogr.appdata.xml.in:7 data/org.gnome.frogr.desktop.in.in:5
+#: data/org.gnome.frogr.desktop.in.in:4 data/org.gnome.frogr.metainfo.xml.in:7
 msgid "frogr"
 msgstr "frogr"
 
-#: data/org.gnome.frogr.appdata.xml.in:8
+#: data/org.gnome.frogr.desktop.in.in:5
+msgid "frogr: a Flickr Remote Organizer for GNOME"
+msgstr "frogr: en Flickr-fjärrhanterare för GNOME"
+
+#: data/org.gnome.frogr.desktop.in.in:6
+msgid "Upload and organize photos in Flickr accounts"
+msgstr "Skicka upp och hantera foton i Flickr-konton"
+
+#. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
+#: data/org.gnome.frogr.desktop.in.in:8
+msgid "Flickr;Image;Picture;Photo;Video;Uploader;"
+msgstr "Flickr;Bild;Foto;Video;Skicka upp;"
+
+#: data/org.gnome.frogr.metainfo.xml.in:8
 msgid "A flickr uploader for GNOME"
 msgstr "En Flickr-uppskickare för GNOME"
 
-#: data/org.gnome.frogr.appdata.xml.in:10
+#: data/org.gnome.frogr.metainfo.xml.in:10
 msgid ""
 "frogr allows users to manage their accounts on the Flickr photo hosting "
 "service with a simple and direct interface."
@@ -38,7 +51,7 @@ msgstr ""
 "frogr låter användare hantera sina konton på bildtjänsten Flickr med ett "
 "enkelt och direkt gränssnitt."
 
-#: data/org.gnome.frogr.appdata.xml.in:14
+#: data/org.gnome.frogr.metainfo.xml.in:14
 msgid ""
 "It supports all the basic Flickr features, including uploading pictures, "
 "adding descriptions, setting tags and managing sets and groups pools."
@@ -46,79 +59,61 @@ msgstr ""
 "Det stöder alla grundläggande Flickr-funktioner som att skicka upp bilder, "
 "lägga till beskrivningar, ange taggar samt att hantera samlingar och grupper."
 
-#: data/org.gnome.frogr.appdata.xml.in:25
+#: data/org.gnome.frogr.metainfo.xml.in:25
 msgid "Screenshot of frogr"
 msgstr "Skärmbild av frogr"
 
-#: data/org.gnome.frogr.appdata.xml.in:32
-msgid "Mario Sanchez Prada"
-msgstr "Mario Sanchez Prada"
-
-#: data/org.gnome.frogr.desktop.in.in:6
-msgid "frogr: a Flickr Remote Organizer for GNOME"
-msgstr "frogr: en Flickr-fjärrhanterare för GNOME"
-
-#: data/org.gnome.frogr.desktop.in.in:7
-msgid "Upload and organize photos in Flickr accounts"
-msgstr "Skicka upp och hantera foton i Flickr-konton"
-
-#. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
-#: data/org.gnome.frogr.desktop.in.in:9
-msgid "Flickr;Image;Picture;Photo;Video;Uploader;"
-msgstr "Flickr;Bild;Foto;Video;Skicka upp;"
-
-#: src/frogr-about-dialog.c:43
+#: src/frogr-about-dialog.c:39
 msgid "A Flickr Remote Organizer for GNOME\n"
 msgstr "En Flickr-fjärrhanterare för GNOME\n"
 
-#: src/frogr-about-dialog.c:70
+#: src/frogr-about-dialog.c:61
 msgid "translator-credits"
 msgstr ""
 "Daniel Nylander <po@danielnylander.se>\n"
-"Josef Andersson <josef.andersson@fripost.org>"
+"Josef Andersson <josef.andersson@fripost.org>\n"
+"Anders Jonsson <anders.jonsson@norsjovallen.se>"
 
-#: src/frogr-add-tags-dialog.c:187 src/frogr-add-to-group-dialog.c:522
-#: src/frogr-add-to-set-dialog.c:523 src/frogr-auth-dialog.c:155
-#: src/frogr-create-new-set-dialog.c:302 src/frogr-details-dialog.c:1201
-#: src/frogr-main-view.c:1486 src/frogr-main-view.c:1559
-#: src/frogr-main-view.c:1611 src/frogr-settings-dialog.c:966
+#. Create widgets
+#: src/frogr-add-tags-dialog.c:187 src/frogr-add-to-group-dialog.c:260
+#: src/frogr-add-to-set-dialog.c:261 src/frogr-auth-dialog.c:130
+#: src/frogr-create-new-set-dialog.c:302 src/frogr-details-dialog.c:1122
+#: src/frogr-main-view.c:357 src/frogr-settings-dialog.c:929
+#: src/gtk3/frogr-dialogs.c:61 src/gtk3/frogr-dialogs.c:164
+#: src/gtk4/frogr-dialogs.c:186
 msgid "_Cancel"
 msgstr "_Avbryt"
 
-#: src/frogr-add-tags-dialog.c:189 src/frogr-add-to-group-dialog.c:524
-#: src/frogr-add-to-set-dialog.c:525 src/frogr-create-new-set-dialog.c:304
+#: src/frogr-add-tags-dialog.c:188 src/frogr-add-to-group-dialog.c:261
+#: src/frogr-add-to-set-dialog.c:262 src/frogr-create-new-set-dialog.c:303
 msgid "_Add"
 msgstr "_Lägg till"
 
-#: src/frogr-add-tags-dialog.c:199
+#: src/frogr-add-tags-dialog.c:194
 msgid "Enter a spaces separated list of tags:"
 msgstr "Ange en mellanslagsseparerad tagglista:"
 
-#: src/frogr-add-tags-dialog.c:227
+#: src/frogr-add-tags-dialog.c:220
 msgid "Add Tags"
 msgstr "Lägg till taggar"
 
-#: src/frogr-add-to-group-dialog.c:147
+#: src/frogr-add-to-group-dialog.c:265
 msgid "Name"
 msgstr "Namn"
 
-#: src/frogr-add-to-group-dialog.c:162 src/frogr-add-to-set-dialog.c:163
-msgid "Elements"
-msgstr "Objekt"
-
-#: src/frogr-add-to-group-dialog.c:577
+#: src/frogr-add-to-group-dialog.c:289
 msgid "Add to Groups"
 msgstr "Lägg till i grupper"
 
-#: src/frogr-add-to-set-dialog.c:148
+#: src/frogr-add-to-set-dialog.c:266
 msgid "Title"
 msgstr "Titel"
 
-#: src/frogr-add-to-set-dialog.c:578
+#: src/frogr-add-to-set-dialog.c:290
 msgid "Add to Sets"
 msgstr "Lägg till i samlingar"
 
-#: src/frogr-auth-dialog.c:59
+#: src/frogr-auth-dialog.c:51
 #, c-format
 msgid ""
 "Please press the button to authorize %s and then come back to complete the "
@@ -127,22 +122,22 @@ msgstr ""
 "Tryck på knappen för att auktorisera %s och gå sedan tillbaka för att "
 "färdigställa processen."
 
-#: src/frogr-auth-dialog.c:63 src/frogr-auth-dialog.c:151
-#: src/frogr-controller.c:2217
+#: src/frogr-auth-dialog.c:128 src/frogr-controller.c:2199
 #, c-format
 msgid "Authorize %s"
 msgstr "Auktorisera %s"
 
-#: src/frogr-auth-dialog.c:157 src/frogr-settings-dialog.c:968
+#: src/frogr-auth-dialog.c:131 src/frogr-settings-dialog.c:930
+#: src/gtk3/frogr-dialogs.c:138 src/gtk4/frogr-dialogs.c:160
 msgid "_Close"
 msgstr "_Stäng"
 
 #. Description label
-#: src/frogr-auth-dialog.c:169
+#: src/frogr-auth-dialog.c:139
 msgid "Enter verification code:"
 msgstr "Ange verifikationskod:"
 
-#: src/frogr-auth-dialog.c:226
+#: src/frogr-auth-dialog.c:193
 msgid "Invalid verification code"
 msgstr "Ogiltig verifikationskod"
 
@@ -156,7 +151,7 @@ msgid ""
 "Network not available"
 msgstr ""
 "Anslutningsfel:\n"
-"Nätverket ej tillgängligt"
+"Nätverket är inte tillgängligt"
 
 #: src/frogr-controller.c:584
 msgid ""
@@ -164,7 +159,7 @@ msgid ""
 "Bad request"
 msgstr ""
 "Anslutningsfel:\n"
-"Dålig begäran"
+"Felaktig begäran"
 
 #: src/frogr-controller.c:588
 msgid ""
@@ -188,22 +183,22 @@ msgid ""
 "Quota exceeded"
 msgstr ""
 "Fel vid sändning av bild:\n"
-"Gräns överstigen"
+"Gräns överskreds"
 
 #: src/frogr-controller.c:601
 #, c-format
 msgid "Quota exceeded (limit: %d video per month)"
 msgid_plural "Quota exceeded (limit: %d videos per month)"
-msgstr[0] "Gräns överstigen (gräns: %d video per månad)"
-msgstr[1] "Gräns överstigen (gräns: %d videor per månad)"
+msgstr[0] "Gräns överskreds (gräns: %d video per månad)"
+msgstr[1] "Gräns överskreds (gräns: %d videor per månad)"
 
 #: src/frogr-controller.c:605
 msgid ""
 "Error uploading video:\n"
 "You can't upload more videos with this account"
 msgstr ""
-"Fel då video skickades upp:\n"
-"Du kan inte skicka upp mer videor med detta konto"
+"Fel vid sändning av video:\n"
+"Du kan inte skicka upp fler videor med detta konto"
 
 #: src/frogr-controller.c:610
 msgid ""
@@ -235,7 +230,7 @@ msgid ""
 "Photo already in the maximum number of groups possible"
 msgstr ""
 "Fel:\n"
-"Fotot finns redan i högsta antalet möjliga grupper"
+"Fotot finns redan i högsta möjliga antalet grupper"
 
 #: src/frogr-controller.c:626
 msgid ""
@@ -266,7 +261,7 @@ msgid ""
 "Error:\n"
 "Content not allowed for this group"
 msgstr ""
-"Fel\n"
+"Fel:\n"
 "Innehåll inte tillåtet för denna grupp"
 
 #: src/frogr-controller.c:642
@@ -287,7 +282,7 @@ msgid ""
 msgstr ""
 "Fel\n"
 "%s har inte rätt behörighet för att skicka upp filer till Flickr.\n"
-"Ompröva behörighet"
+"Ge det behörighet igen"
 
 #: src/frogr-controller.c:653
 #, c-format
@@ -340,58 +335,58 @@ msgstr ""
 msgid "An error happened: %s."
 msgstr "Ett fel inträffade: %s."
 
-#: src/frogr-controller.c:873
+#: src/frogr-controller.c:855
 msgid "Authorization failed (timed out)"
 msgstr "Behörighet misslyckades (tidsgränsen överskreds)"
 
-#: src/frogr-controller.c:921
+#: src/frogr-controller.c:903
 #, c-format
 msgid "Retrying Upload (attempt %d/%d)…"
 msgstr "Försöker skicka upp igen (försök %d/%d)…"
 
-#: src/frogr-controller.c:926
+#: src/frogr-controller.c:908
 #, c-format
 msgid "Uploading '%s'…"
 msgstr "Skickar upp \"%s\"…"
 
-#: src/frogr-controller.c:2173
+#: src/frogr-controller.c:2155
 msgid "Updating credentials…"
 msgstr "Uppdaterar autentiseringsuppgifter…"
 
-#: src/frogr-controller.c:2178
+#: src/frogr-controller.c:2160
 msgid "Retrieving data for authorization…"
 msgstr "Hämtar data för behörighet…"
 
-#: src/frogr-controller.c:2183
+#: src/frogr-controller.c:2165
 msgid "Finishing authorization…"
 msgstr "Färdigställer behörighet…"
 
-#: src/frogr-controller.c:2188
+#: src/frogr-controller.c:2170
 msgid "Retrieving list of sets…"
 msgstr "Hämtar lista över samlingar…"
 
-#: src/frogr-controller.c:2193
+#: src/frogr-controller.c:2175
 msgid "Retrieving list of groups…"
 msgstr "Hämtar lista över grupper…"
 
-#: src/frogr-controller.c:2198
+#: src/frogr-controller.c:2180
 msgid "Retrieving list of tags…"
 msgstr "Hämtar lista över taggar…"
 
-#: src/frogr-controller.c:2223
+#: src/frogr-controller.c:2205
 #, c-format
 msgid "Fetching information"
 msgstr "Hämtar information"
 
-#: src/frogr-controller.c:2327
+#: src/frogr-controller.c:2309
 msgid "No sets found"
 msgstr "Inga samlingar hittades"
 
-#: src/frogr-controller.c:2352
+#: src/frogr-controller.c:2334
 msgid "No groups found"
 msgstr "Inga grupper hittades"
 
-#: src/frogr-controller.c:2910
+#: src/frogr-controller.c:2893
 #, c-format
 msgid ""
 "You need to properly authorize %s before uploading any pictures to Flickr.\n"
@@ -401,179 +396,179 @@ msgstr ""
 "Flickr:\n"
 "Ge behörighet."
 
-#: src/frogr-controller.c:2919
+#: src/frogr-controller.c:2902
 #, c-format
 msgid "You need to be connected before uploading any pictures to Flickr."
 msgstr ""
 "Du måste vara ansluten innan du kan skicka upp några bilder till Flickr."
 
-#: src/frogr-controller.c:2936
+#: src/frogr-controller.c:2919
 msgid "Uploading Pictures"
 msgstr "Skickar upp bilder"
 
-#: src/frogr-controller.c:2981
+#: src/frogr-controller.c:2964
 #, c-format
 msgid "Error opening project file"
-msgstr "Fel vid öppnandet av fil"
+msgstr "Fel vid öppnande av projektfil"
 
 #. This shows a dialog notifying the problem to the user
-#: src/frogr-create-new-set-dialog.c:142 src/frogr-details-dialog.c:1040
+#: src/frogr-create-new-set-dialog.c:143 src/frogr-details-dialog.c:972
 msgid "Missing data required"
 msgstr "Kräver saknad data"
 
-#: src/frogr-create-new-set-dialog.c:319
+#: src/frogr-create-new-set-dialog.c:313
 msgid "Title:"
 msgstr "Titel:"
 
-#: src/frogr-create-new-set-dialog.c:330
+#: src/frogr-create-new-set-dialog.c:322
 msgid "Description:"
 msgstr "Beskrivning:"
 
-#: src/frogr-create-new-set-dialog.c:355
+#: src/frogr-create-new-set-dialog.c:339
 msgid "Fill Pictures Details with Title and Description"
 msgstr "Fyll i bilddetaljer med titel och beskrivning"
 
-#: src/frogr-create-new-set-dialog.c:383
+#: src/frogr-create-new-set-dialog.c:365
 msgid "Create New Set"
 msgstr "Skapa ny samling"
 
-#: src/frogr-details-dialog.c:89 src/frogr-settings-dialog.c:97
+#: src/frogr-details-dialog.c:88 src/frogr-settings-dialog.c:98
 msgid "Default (as specified in Flickr)"
 msgstr "Standard (som specificerat i Flickr)"
 
-#: src/frogr-details-dialog.c:90 src/frogr-settings-dialog.c:98
+#: src/frogr-details-dialog.c:89 src/frogr-settings-dialog.c:99
 msgid "All rights reserved"
 msgstr "Alla rättigheter förbehållna"
 
-#: src/frogr-details-dialog.c:91 src/frogr-settings-dialog.c:99
+#: src/frogr-details-dialog.c:90 src/frogr-settings-dialog.c:100
 msgid "CC Attribution-NonCommercial-ShareAlike"
 msgstr "CC Attribution-NonCommercial-ShareAlike"
 
-#: src/frogr-details-dialog.c:92 src/frogr-settings-dialog.c:100
+#: src/frogr-details-dialog.c:91 src/frogr-settings-dialog.c:101
 msgid "CC Attribution-NonCommercial"
 msgstr "CC Attribution-NonCommercial"
 
-#: src/frogr-details-dialog.c:93 src/frogr-settings-dialog.c:101
+#: src/frogr-details-dialog.c:92 src/frogr-settings-dialog.c:102
 msgid "CC Attribution-NonCommercial-NoDerivs"
 msgstr "CC Attribution-NonCommercial-NoDerivs"
 
-#: src/frogr-details-dialog.c:94 src/frogr-settings-dialog.c:102
+#: src/frogr-details-dialog.c:93 src/frogr-settings-dialog.c:103
 msgid "CC Attribution"
 msgstr "CC Attribution"
 
-#: src/frogr-details-dialog.c:95 src/frogr-settings-dialog.c:103
+#: src/frogr-details-dialog.c:94 src/frogr-settings-dialog.c:104
 msgid "CC Attribution-ShareAlike"
 msgstr "CC Attribution-ShareAlike"
 
-#: src/frogr-details-dialog.c:96 src/frogr-settings-dialog.c:104
+#: src/frogr-details-dialog.c:95 src/frogr-settings-dialog.c:105
 msgid "CC Attribution-NoDerivs"
 msgstr "CC Attribution-NoDerivs"
 
-#: src/frogr-details-dialog.c:175
+#: src/frogr-details-dialog.c:172
 msgid "Open with image viewer"
 msgstr "Öppna med bildvisare"
 
-#: src/frogr-details-dialog.c:196
+#: src/frogr-details-dialog.c:192
 msgid "_Title:"
 msgstr "_Titel:"
 
-#: src/frogr-details-dialog.c:208
+#: src/frogr-details-dialog.c:202
 msgid "_Description:"
 msgstr "_Beskrivning:"
 
-#: src/frogr-details-dialog.c:235
+#: src/frogr-details-dialog.c:221
 msgid "Ta_gs:"
 msgstr "Ta_ggar:"
 
-#: src/frogr-details-dialog.c:262
+#: src/frogr-details-dialog.c:244
 msgid "Visibility"
 msgstr "Synlighet"
 
-#: src/frogr-details-dialog.c:273 src/frogr-settings-dialog.c:204
+#: src/frogr-details-dialog.c:254 src/frogr-settings-dialog.c:207
 msgid "_Private"
 msgstr "_Privat"
 
-#: src/frogr-details-dialog.c:278 src/frogr-settings-dialog.c:207
+#: src/frogr-details-dialog.c:258 src/frogr-settings-dialog.c:210
 msgid "P_ublic"
 msgstr "O_ffentlig"
 
-#: src/frogr-details-dialog.c:292 src/frogr-settings-dialog.c:218
+#: src/frogr-details-dialog.c:268 src/frogr-settings-dialog.c:219
 msgid "_Family"
 msgstr "_Familj"
 
-#: src/frogr-details-dialog.c:297 src/frogr-settings-dialog.c:220
+#: src/frogr-details-dialog.c:272 src/frogr-settings-dialog.c:221
 msgid "F_riends"
-msgstr "V_änner"
+msgstr "_Vänner"
 
-#: src/frogr-details-dialog.c:314
+#: src/frogr-details-dialog.c:287
 msgid "Content Type"
 msgstr "Innehållstyp"
 
-#: src/frogr-details-dialog.c:323 src/frogr-settings-dialog.c:247
+#: src/frogr-details-dialog.c:295 src/frogr-settings-dialog.c:246
 msgid "P_hoto"
 msgstr "F_oto"
 
-#: src/frogr-details-dialog.c:328 src/frogr-settings-dialog.c:249
+#: src/frogr-details-dialog.c:299 src/frogr-settings-dialog.c:248
 msgid "Scree_nshot"
 msgstr "Skär_mbild"
 
-#: src/frogr-details-dialog.c:333 src/frogr-settings-dialog.c:251
+#: src/frogr-details-dialog.c:303 src/frogr-settings-dialog.c:250
 msgid "Oth_er"
 msgstr "And_ra"
 
-#: src/frogr-details-dialog.c:350
+#: src/frogr-details-dialog.c:317
 msgid "Safety Level"
 msgstr "Säkerhetsnivå"
 
-#: src/frogr-details-dialog.c:359 src/frogr-settings-dialog.c:277
+#: src/frogr-details-dialog.c:325 src/frogr-settings-dialog.c:272
 msgid "S_afe"
-msgstr "S_äker"
+msgstr "Sä_ker"
 
-#: src/frogr-details-dialog.c:364 src/frogr-settings-dialog.c:279
+#: src/frogr-details-dialog.c:329 src/frogr-settings-dialog.c:274
 msgid "_Moderate"
 msgstr "_Måttlig"
 
-#: src/frogr-details-dialog.c:369 src/frogr-settings-dialog.c:281
+#: src/frogr-details-dialog.c:333 src/frogr-settings-dialog.c:276
 msgid "Restr_icted"
 msgstr "Begrän_sad"
 
-#: src/frogr-details-dialog.c:383
+#: src/frogr-details-dialog.c:345
 msgid "License Type"
 msgstr "Licenstyp"
 
-#: src/frogr-details-dialog.c:408
+#: src/frogr-details-dialog.c:369
 msgid "Other Properties"
 msgstr "Andra egenskaper"
 
-#: src/frogr-details-dialog.c:417
+#: src/frogr-details-dialog.c:377
 msgid "_Show Up in Global Search Results"
 msgstr "_Visa i globala sökresultat"
 
-#: src/frogr-details-dialog.c:422
+#: src/frogr-details-dialog.c:381
 msgid "Set Geo_location Information"
 msgstr "Visa pla_tsinformation"
 
-#: src/frogr-details-dialog.c:427
+#: src/frogr-details-dialog.c:385
 msgid "Replace 'Date Posted' with 'Date Taken'"
 msgstr "Ersätt ”Datum postat” med ”Datum taget”"
 
 #. Visually indicate how many pictures are being edited
-#: src/frogr-details-dialog.c:519
+#: src/frogr-details-dialog.c:475
 #, c-format
 msgid "(%d Picture)"
 msgid_plural "(%d Pictures)"
 msgstr[0] "(%d bild)"
 msgstr[1] "(%d bilder)"
 
-#: src/frogr-details-dialog.c:590
+#: src/frogr-details-dialog.c:546
 msgid "An error happened trying to load the picture"
 msgstr "Ett fel inträffade då bilden försökte läsas in"
 
-#: src/frogr-details-dialog.c:1202 data/gtkbuilder/frogr-menu-bar.ui:68
+#: src/frogr-details-dialog.c:1123 data/gtkbuilder/frogr-menu-bar.ui:68
 msgid "_Edit"
 msgstr "_Redigera"
 
-#: src/frogr-details-dialog.c:1230
+#: src/frogr-details-dialog.c:1149
 msgid "Edit Picture Details"
 msgstr "Redigera bilddetaljer"
 
@@ -616,112 +611,109 @@ msgstr ""
 msgid "Flickr Remote Organizer"
 msgstr "Flickr-fjärrhanterare"
 
+#: src/frogr-main-view.c:464
+msgid "No pictures loaded"
+msgstr "Inga bilder inlästa"
+
+#: src/frogr-main-view.c:466
+msgid ""
+"Press the <b>\"Add\"</b> button on the toolbar to load pictures into this "
+"window."
+msgstr ""
+"Tryck ned knappen <b>\"Lägg till\"</b> i verktygsfältet för att läsa in "
+"bilder i det här fönstret."
+
+#: src/frogr-main-view.c:468
+msgid ""
+"Once you're ready, press the <b>\"Upload\"</b> button to upload your "
+"pictures to Flickr."
+msgstr ""
+"När du är klar trycker du ned knappen <b>\"Skicka upp\"</b> för att skicka "
+"upp dina bilder till Flickr."
+
 #. First create the left side buttons
-#: src/frogr-main-view.c:596 src/frogr-main-view.c:690
+#. Toolbar
+#: src/frogr-main-view.c:578 src/frogr-main-view.c:648
 msgid "Open"
 msgstr "Öppna"
 
-#: src/frogr-main-view.c:596 src/frogr-main-view.c:690
+#: src/frogr-main-view.c:578 src/frogr-main-view.c:648
 msgid "Open Existing Project"
 msgstr "Öppna befintligt projekt"
 
-#: src/frogr-main-view.c:597 src/frogr-main-view.c:693
+#: src/frogr-main-view.c:579 src/frogr-main-view.c:651
 msgid "Add"
 msgstr "Lägg till"
 
-#: src/frogr-main-view.c:598 src/frogr-main-view.c:694
+#: src/frogr-main-view.c:580 src/frogr-main-view.c:652
 msgid "Remove"
 msgstr "Ta bort"
 
-#: src/frogr-main-view.c:599 src/frogr-main-view.c:696
+#: src/frogr-main-view.c:581 src/frogr-main-view.c:654
 msgid "Upload"
 msgstr "Skicka upp"
 
+#: src/frogr-main-view.c:599
+msgid "Main Menu"
+msgstr "Huvudmeny"
+
 #. Save project item
-#: src/frogr-main-view.c:631 src/frogr-main-view.c:691
+#: src/frogr-main-view.c:605 src/frogr-main-view.c:649
 msgid "Save"
 msgstr "Spara"
 
-#: src/frogr-main-view.c:631 src/frogr-main-view.c:691
+#: src/frogr-main-view.c:605 src/frogr-main-view.c:649
 msgid "Save Current Project"
 msgstr "Spara aktuellt projekt"
 
 #. Create the submenu and insert it in the right section
-#: src/frogr-main-view.c:1012
+#: src/frogr-main-view.c:963
 msgid "Accounts"
 msgstr "Konton"
 
 #. String showind the date and time a picture was taken
-#: src/frogr-main-view.c:1363
+#: src/frogr-main-view.c:997
 #, c-format
 msgid "Taken: %s"
 msgstr "Taget: %s"
 
-#: src/frogr-main-view.c:1367
+#: src/frogr-main-view.c:1001
 #, c-format
 msgid "File size: %s"
 msgstr "Filstorlek: %s"
 
-#: src/frogr-main-view.c:1483
-msgid "Select File"
-msgstr "Välj fil"
+#: src/frogr-main-view.c:1137
+#, c-format
+msgid ""
+"A project named “%s” already exists.\n"
+"Do you want to replace it?"
+msgstr ""
+"Ett projekt med namnet ”%s” finns redan.\n"
+"Vill du ersätta det?"
 
-#: src/frogr-main-view.c:1487 src/frogr-main-view.c:1612
-msgid "_Open"
-msgstr "_Öppna"
+#: src/frogr-main-view.c:1141
+msgid "_Replace"
+msgstr "E_rsätt"
 
-#: src/frogr-main-view.c:1496
-msgid "Frogr Project Files"
-msgstr "Frogr-projektfiler"
-
-#: src/frogr-main-view.c:1556
-msgid "Select Destination"
-msgstr "Välj målplats"
-
-#: src/frogr-main-view.c:1560 data/gtkbuilder/frogr-menu-bar.ui:19
-#: data/gtkbuilder/frogr-menu-button.ui:12
-msgid "_Save"
-msgstr "_Spara"
-
-#: src/frogr-main-view.c:1563
-msgid "Untitled Project.frogr"
-msgstr "Namnlöst projekt.frogr"
-
-#: src/frogr-main-view.c:1608
-msgid "Select a Picture"
-msgstr "Välj en bild"
-
-#: src/frogr-main-view.c:1635
-msgid "All Files"
-msgstr "Alla filer"
-
-#: src/frogr-main-view.c:1638
-msgid "Image Files"
-msgstr "Bildfiler"
-
-#: src/frogr-main-view.c:1642
-msgid "Video Files"
-msgstr "Videofiler"
-
-#: src/frogr-main-view.c:1664
+#: src/frogr-main-view.c:1170
 msgid "You don't have any picture added yet"
 msgstr "Du har inte lagt till bilder än"
 
-#: src/frogr-main-view.c:1677
+#: src/frogr-main-view.c:1183
 msgid "You need to select some pictures first"
 msgstr "Du måste välja några bilder först"
 
-#: src/frogr-main-view.c:2046
+#: src/frogr-main-view.c:1490
 msgid "Not connected to Flickr"
 msgstr "Inte ansluten till Flickr"
 
 #. Login string, showing the user is PRO (second '%s') if so.
-#: src/frogr-main-view.c:2056
+#: src/frogr-main-view.c:1500
 #, c-format
 msgid "Connected as %s%s"
 msgstr "Ansluten som %s%s"
 
-#: src/frogr-main-view.c:2057
+#: src/frogr-main-view.c:1501
 msgid " (PRO account)"
 msgstr " (PRO-konto)"
 
@@ -730,7 +722,7 @@ msgstr " (PRO-konto)"
 #. till the end of the month, in a CURRENT / MAX fashion.
 #. The '-' at the beginning is just a separator, since more
 #. blocks of text will be shown in the status bar too.
-#: src/frogr-main-view.c:2081
+#: src/frogr-main-view.c:1525
 #, c-format
 msgid " - %s / %s remaining"
 msgstr " - %s / %s återstående"
@@ -738,14 +730,14 @@ msgstr " - %s / %s återstående"
 #. Will show in the status bar the amount of pictures and data
 #. (in KB, MB or GB) that would be uploaded as the sum of the
 #. sizes for every picture loaded in the application
-#: src/frogr-main-view.c:2104
+#: src/frogr-main-view.c:1548
 #, c-format
 msgid " - %d file to upload (%s)"
 msgid_plural " - %d files to upload (%s)"
 msgstr[0] " - %d fil att skicka upp (%s)"
 msgstr[1] " - %d filer att skicka upp (%s)"
 
-#: src/frogr-settings-dialog.c:189
+#: src/frogr-settings-dialog.c:195
 msgid "Default Visibility"
 msgstr "Standardsynlighet"
 
@@ -753,93 +745,139 @@ msgstr "Standardsynlighet"
 msgid "Default Content Type"
 msgstr "Standardinnehållstyp"
 
-#: src/frogr-settings-dialog.c:265
+#: src/frogr-settings-dialog.c:262
 msgid "Default Safety Level"
 msgstr "Standardsäkerhetsnivå"
 
-#: src/frogr-settings-dialog.c:294
+#: src/frogr-settings-dialog.c:288
 msgid "Default License"
 msgstr "Standardlicens"
 
-#: src/frogr-settings-dialog.c:323
+#: src/frogr-settings-dialog.c:314
 msgid "Other Defaults"
 msgstr "Andra standardvärden"
 
-#: src/frogr-settings-dialog.c:335
+#: src/frogr-settings-dialog.c:324
 msgid "_Show Pictures in Global Search Results"
 msgstr "_Visa bilder i globala sökresultat"
 
-#: src/frogr-settings-dialog.c:338
+#: src/frogr-settings-dialog.c:327
 msgid "Set Geo_location Information for Pictures"
 msgstr "Ange _platsinformation för bilder"
 
-#: src/frogr-settings-dialog.c:341
+#: src/frogr-settings-dialog.c:330
 msgid "Replace 'Date Posted' with 'Date Taken' for Pictures"
 msgstr "Ersätt ”Datum postat” med ”Datum taget” för bilder"
 
-#: src/frogr-settings-dialog.c:347
+#: src/frogr-settings-dialog.c:336
 msgid "_General"
 msgstr "_Allmänt"
 
-#: src/frogr-settings-dialog.c:368
+#: src/frogr-settings-dialog.c:356
 msgid "Proxy Settings"
 msgstr "Proxyinställningar"
 
 #. Enable proxy
-#: src/frogr-settings-dialog.c:377
+#: src/frogr-settings-dialog.c:364
 msgid "_Enable HTTP Proxy"
 msgstr "A_ktivera HTTP-proxyserver"
 
-#: src/frogr-settings-dialog.c:389
+#: src/frogr-settings-dialog.c:374
 msgid "_Host:"
 msgstr "_Värd:"
 
 #. Proxy port
-#: src/frogr-settings-dialog.c:404
+#: src/frogr-settings-dialog.c:387
 msgid "_Port:"
 msgstr "_Port:"
 
 #. Proxy username
-#: src/frogr-settings-dialog.c:419
+#: src/frogr-settings-dialog.c:400
 msgid "U_sername:"
 msgstr "An_vändarnamn:"
 
 #. Proxy password
-#: src/frogr-settings-dialog.c:434
+#: src/frogr-settings-dialog.c:413
 msgid "Pass_word:"
 msgstr "Lös_enord:"
 
-#: src/frogr-settings-dialog.c:460
+#: src/frogr-settings-dialog.c:437
 msgid "Connec_tion"
 msgstr "Anslu_tning"
 
-#: src/frogr-settings-dialog.c:479
+#: src/frogr-settings-dialog.c:455
 msgid "Other options"
 msgstr "Andra alternativ"
 
-#: src/frogr-settings-dialog.c:490
+#: src/frogr-settings-dialog.c:464
 msgid "Ena_ble Tags Auto-Completion"
 msgstr "Akti_vera autokomplettering för taggar"
 
-#: src/frogr-settings-dialog.c:493
+#: src/frogr-settings-dialog.c:467
 msgid "_Import Tags from Pictures Metadata"
 msgstr "_Importera taggar från bildmetadata"
 
-#: src/frogr-settings-dialog.c:497
+#: src/frogr-settings-dialog.c:471
 msgid "Use _Dark GTK Theme"
 msgstr "Använd GTK-temat _mörk"
 
-#: src/frogr-settings-dialog.c:501
+#: src/frogr-settings-dialog.c:475
 msgid "_Keep File Extensions in Titles when Loading"
 msgstr "_Behåll filändelser i titlar vid inläsning"
 
-#: src/frogr-settings-dialog.c:507
+#: src/frogr-settings-dialog.c:481
 msgid "_Misc"
-msgstr "_Övrigt"
+msgstr "Ö_vrigt"
 
-#: src/frogr-settings-dialog.c:1009
+#: src/frogr-settings-dialog.c:963
 msgid "Preferences"
 msgstr "Inställningar"
+
+#: src/gtk3/frogr-check-list.c:144 src/gtk4/frogr-check-list.c:311
+msgid "Elements"
+msgstr "Objekt"
+
+#: src/gtk3/frogr-dialogs.c:190 src/gtk4/frogr-dialogs.c:213
+msgid "Select a Picture"
+msgstr "Välj en bild"
+
+#: src/gtk3/frogr-dialogs.c:191 src/gtk3/frogr-dialogs.c:243
+#: src/gtk4/frogr-dialogs.c:213 src/gtk4/frogr-dialogs.c:265
+msgid "_Open"
+msgstr "Ö_ppna"
+
+#: src/gtk3/frogr-dialogs.c:213 src/gtk4/frogr-dialogs.c:237
+msgid "All Files"
+msgstr "Alla filer"
+
+#: src/gtk3/frogr-dialogs.c:216 src/gtk4/frogr-dialogs.c:240
+msgid "Image Files"
+msgstr "Bildfiler"
+
+#: src/gtk3/frogr-dialogs.c:220 src/gtk4/frogr-dialogs.c:244
+msgid "Video Files"
+msgstr "Videofiler"
+
+#: src/gtk3/frogr-dialogs.c:242 src/gtk4/frogr-dialogs.c:265
+msgid "Select File"
+msgstr "Välj fil"
+
+#: src/gtk3/frogr-dialogs.c:251 src/gtk4/frogr-dialogs.c:270
+msgid "Frogr Project Files"
+msgstr "Frogr-projektfiler"
+
+#: src/gtk3/frogr-dialogs.c:268 src/gtk4/frogr-dialogs.c:289
+msgid "Select Destination"
+msgstr "Välj målplats"
+
+#: src/gtk3/frogr-dialogs.c:269 src/gtk4/frogr-dialogs.c:289
+#: data/gtkbuilder/frogr-menu-bar.ui:19 data/gtkbuilder/frogr-menu-button.ui:12
+msgid "_Save"
+msgstr "_Spara"
+
+#: src/gtk3/frogr-dialogs.c:271 src/gtk4/frogr-dialogs.c:290
+msgid "Untitled Project.frogr"
+msgstr "Namnlöst projekt.frogr"
 
 #: data/gtkbuilder/frogr-context-menu.ui:6 data/gtkbuilder/frogr-menu-bar.ui:71
 #: data/gtkbuilder/frogr-menu-button.ui:24
@@ -875,31 +913,11 @@ msgstr "_Skapa ny fotosamling…"
 #: data/gtkbuilder/frogr-menu-bar.ui:103
 #: data/gtkbuilder/frogr-menu-button.ui:93
 msgid "_Open in External Viewer"
-msgstr "_Öppna i extern visare"
+msgstr "Ö_ppna i extern visare"
 
 #: data/gtkbuilder/frogr-context-menu.ui:45
 msgid "_Remove Elements"
 msgstr "_Ta bort objekt"
-
-#: data/gtkbuilder/frogr-main-view.ui:51
-msgid "No pictures loaded"
-msgstr "Inga bilder inlästa"
-
-#: data/gtkbuilder/frogr-main-view.ui:67
-msgid ""
-"Press the <b>\"Add\"</b> button on the toolbar to load pictures into this "
-"window."
-msgstr ""
-"Tryck ned knappen <b>\"Lägg till\"</b> i verktygsfältet för att läsa in "
-"bilder i det här fönstret."
-
-#: data/gtkbuilder/frogr-main-view.ui:83
-msgid ""
-"Once you're ready, press the <b>\"Upload\"</b> button to upload your "
-"pictures to Flickr."
-msgstr ""
-"När du är klar trycker du ned knappen <b>\"Skicka upp\"</b> för att skicka "
-"upp dina bilder till Flickr."
 
 #: data/gtkbuilder/frogr-menu-bar.ui:7 data/gtkbuilder/frogr-menu-button.ui:6
 msgid "Aut_horize Account…"
@@ -911,7 +929,7 @@ msgstr "_Arkiv"
 
 #: data/gtkbuilder/frogr-menu-bar.ui:14
 msgid "_Open…"
-msgstr "_Öppna…"
+msgstr "Ö_ppna…"
 
 #: data/gtkbuilder/frogr-menu-bar.ui:24 data/gtkbuilder/frogr-menu-button.ui:17
 msgid "Save _As…"
@@ -986,3 +1004,6 @@ msgstr "_Omvänd ordning"
 #: data/gtkbuilder/frogr-menu-button.ui:87
 msgid "Enable _Tooltips"
 msgstr "Aktivera _inforutor"
+
+#~ msgid "Mario Sanchez Prada"
+#~ msgstr "Mario Sanchez Prada"
